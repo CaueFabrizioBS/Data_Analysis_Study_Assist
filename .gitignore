@@ -1,8 +1,10 @@
-# cópia local para testar; no site o workflow copia de quiz/questions.json
-app/questions.json
 # saídas intermediárias do build do PDF
 build/out/
-app/guia.pdf
 
 # Telegram (token e estado do robô)
 desk/.telegram*
+desk/audios/
+
+# treino de código: arquivos do dia e progresso ficam só no PC
+treino/hoje/
+treino/progresso.json

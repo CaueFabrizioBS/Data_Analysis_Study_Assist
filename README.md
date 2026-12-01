@@ -3,10 +3,14 @@
 Três partes:
 
 1. **Guia em PDF** (`Guia_de_Estudos_DA.pdf`): sumário clicável, botão "↑ Sumário" em todas as páginas, capítulos por sprint, dicionário de fórmulas e de siglas (A–Z).
-2. **Quiz diário**: ofensiva, XP e repetição espaçada. Duas versões com o mesmo banco de perguntas (`quiz/questions.json`):
-   - `quiz/`: artifact no claude.ai.
-   - `app/`: app independente (GitHub Pages + APK, login Google com Firebase). Configuração em [app/COMO-INSTALAR.md](app/COMO-INSTALAR.md).
-3. **Dúvida de colega**: tarefa agendada `duvida-de-colega` no app Claude (dias úteis, ~10:37 e ~15:37). O Clawd on Desk mostra o balão.
+2. **Treino de código** (`treino/`): exercícios curtos de programação tirados dos capítulos, feitos no VS Code e conferidos na hora, sem internet e sem Claude.
+
+   ```powershell
+   python treino/novo.py
+   ```
+
+   Sorteia um exercício e abre no VS Code. Quando terminar, `python treino/checar.py` confere (`--dica` dá uma ajuda, `--solucao` mostra uma resposta). `python treino/novo.py 3.3` sorteia de um capítulo; `--lista` mostra tudo e a sequência de dias. Os exercícios ficam em `treino/exercicios.py`; capítulo novo ganha exercício novo lá.
+3. **Dúvida de colega**: o robô "Colega DA" no Telegram manda uma dúvida em dias úteis (~10:37 e ~15:37) e você explica com as suas palavras. O carteiro é `desk/telegram.py`; o token fica em `desk/.telegram.env`, fora do Git. Para conversar pelo app do Claude, o projeto "Colega DA" usa `desk/colega-da/instrucoes.md` e `desk/colega-da/guia-texto.md`.
 
 ## Como atualizar o guia
 

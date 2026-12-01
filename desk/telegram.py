@@ -49,13 +49,28 @@ def save(st: dict):
     STATE.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def baixar_audio(m: dict, uid: int) -> str:
+    """Guarda o áudio em desk/audios/ (fora do Git) e devolve o caminho."""
+    dest = HERE / "audios" / f"{uid}.ogg"
+    if not dest.exists():
+        f = api("getFile", file_id=(m.get("voice") or m.get("audio"))["file_id"])
+        dest.parent.mkdir(exist_ok=True)
+        urllib.request.urlretrieve(f"https://api.telegram.org/file/bot{token()}/{f['file_path']}", dest)
+    return f"desk/audios/{dest.name}"
+
+
 def updates(st: dict, commit: bool):
     res = api("getUpdates", offset=st.get("offset", 0), timeout=0)
     msgs = []
     for u in res:
         m = u.get("message") or {}
-        if st.get("chat_id") and m.get("chat", {}).get("id") == st["chat_id"] and m.get("text"):
-            msgs.append((datetime.fromtimestamp(m["date"]).strftime("%d/%m %H:%M"), m["text"]))
+        if not st.get("chat_id") or m.get("chat", {}).get("id") != st["chat_id"]:
+            continue
+        when = datetime.fromtimestamp(m["date"]).strftime("%d/%m %H:%M")
+        if m.get("text"):
+            msgs.append((when, m["text"]))
+        elif m.get("voice") or m.get("audio"):
+            msgs.append((when, f"[áudio de {(m.get('voice') or m.get('audio'))['duration']}s salvo em {baixar_audio(m, u['update_id'])}]"))
     if commit and res:
         st["offset"] = res[-1]["update_id"] + 1
         save(st)
