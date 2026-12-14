@@ -513,7 +513,7 @@ def named_to_page_links(doc):
 
 # Cópia no Google Drive (pasta sincronizada pelo Drive para computador).
 # Fica numa subpasta para não se misturar com as anotações dos capítulos.
-DRIVE_DIR = Path(r"G:\My Drive\Triple Ten\Guia de Estudos")
+DRIVE_DIR = Path(r"G:\My Drive\TripleTen\Guia de Estudos")
 
 
 def copy_to_drive():
