@@ -342,7 +342,7 @@ Os dois aceitam `reverse=True` para ordem decrescente.
 > [!erro] Armadilha clássica
 > `nova = years.sort()` deixa `nova` valendo `None`. Use `nova = sorted(years)`.
 
-> [!ver] E numa tabela do pandas?
+> [!ver] Mais à frente: e numa tabela do pandas?
 > Para ordenar uma tabela ou uma coluna do pandas, o método é o **`sort_values`**, que funciona parecido com o `sorted`: devolve uma tabela nova. Veja no capítulo [3.1 Leitura e visão geral](#c3-1), na seção "Ordenando a tabela".
 
 Strings são ordenadas pela tabela de caracteres: espaço e a maior parte da pontuação, depois números, depois maiúsculas (A→Z), depois minúsculas (a→z). Por isso `'banana'` vem depois de `'Zebra'`.
@@ -1016,7 +1016,7 @@ exoplanet.groupby('discovered')['radius'].mean()      # raio médio por ano
 
 `groupby` sozinho não mostra nada (só `<DataFrameGroupBy object>`). Precisa de um cálculo depois: `count`, `sum`, `mean`...
 
-> [!ver] Ver também
+> [!ver] Mais à frente
 > O [Sprint 3](#c3-1) volta a esses temas com mais ferramentas: `value_counts`, `isin`, `query`, `where`, tipos de ausentes e `merge`.
 
 
@@ -1110,7 +1110,7 @@ data.describe(include='object')    # todas as de texto
 data.describe(include='all')       # todas (com NaN onde a medida não se aplica)
 ```
 
-> [!ver] Ver também
+> [!ver] Mais à frente
 > As medidas do `describe` (média, mediana, desvio padrão, quartis) são explicadas no capítulo [4.1 Estatística descritiva](#c4-1).
 
 ## Ordenando a tabela: sort_values
@@ -1217,7 +1217,7 @@ Com `keep_default_na=False`, células vazias viram strings vazias `''` em vez de
 >
 > MCAR e MAR podem ser preenchidos com valor padrão. MNAR pede investigação.
 >
-> **Como descobrir qual é:** compare a taxa de vazios entre grupos de outra coluna, por exemplo `df.groupby('faixa_idade')['resposta'].apply(lambda s: s.isna().mean())`. Taxa parecida em todos os grupos: provavelmente MCAR. Taxa que muda conforme o grupo: MAR. O MNAR não aparece nessa conta, porque depende justamente do valor que falta; aí quem ajuda é conhecer o assunto (quem teria motivo para não responder?).
+> **Como descobrir qual é:** compare a taxa de vazios entre grupos de outra coluna, por exemplo `df.groupby('faixa_idade')['resposta'].apply(lambda s: s.isna().mean())`. O `lambda` é uma função de uma linha montada na hora: aqui, para cada grupo `s`, ele calcula a fração de vazios (`isna()` marca True onde falta, e a média dos True é a fração). Taxa parecida em todos os grupos: provavelmente MCAR. Taxa que muda conforme o grupo: MAR. O MNAR não aparece nessa conta, porque depende justamente do valor que falta; aí quem ajuda é conhecer o assunto (quem teria motivo para não responder?).
 
 ## Ausentes em quantitativas: média ou mediana
 
@@ -1838,7 +1838,7 @@ df_1.merge(df_2, on='author', how='inner')
 - `on=` aceita uma lista para juntar por várias colunas.
 - `join()` é um atalho do `merge` que junta pelo índice.
 
-> [!ver] Ver também
+> [!ver] Mais à frente
 > Os mesmos tipos de junção aparecem no SQL: [7.4 Relacionamento entre tabelas](#c7-4).
 
 
@@ -2190,7 +2190,7 @@ Com `n` grande, a binomial fica com cara de normal. Dá para usar `cdf` com:
 > ```
 > 8,3%: de cada 100 empresas, umas 8 recebem 715 ou menos. Não é raro, a queixa não procede.
 
-O teorema central do limite explica por que a normal aparece tanto: somar muitas variáveis aleatórias independentes dá uma distribuição normal.
+O teorema central do limite (TCL) explica por que a normal aparece tanto: somar muitas variáveis aleatórias independentes dá uma distribuição normal.
 
 
 # ===== 4.3-teste-de-hipoteses =====
@@ -2330,8 +2330,8 @@ if (results.pvalue / 2 < alpha) and (before.mean() < after.mean()):
 > [!dica] Versões novas do scipy
 > Hoje dá para pedir o teste unicaudal direto: `st.ttest_1samp(screens, 4.867, alternative='less')` (ou `'greater'`). O valor-p já sai unicaudal. A plataforma do curso usa uma versão antiga, por isso o truque do `/ 2`.
 
-> [!ver] Ver também
-> No Sprint 9 o teste de hipóteses volta para decidir um teste A/B: [9.2 Escolhendo o método experimental](#c9-2).
+> [!ver] Mais à frente
+> No teste A/B do [9.2](#c9-2), o valor-p decide se a versão nova ganhou de verdade ou se foi sorte do sorteio.
 
 
 # ===== 5.1-linha-de-comando =====
@@ -2519,8 +2519,10 @@ Os seus projetos usam `venv` (pasta `.venv` ou `venv` dentro do projeto). O curs
 | Criar | `python -m venv .venv` | `conda create --name myenv python=3.9` |
 | Ativar | `.venv\Scripts\activate` (Windows) / `source .venv/bin/activate` | `conda activate myenv` |
 | Instalar | `pip install pandas` | `conda install -n myenv scipy=0.15.0` |
-| Exportar | `pip freeze > requirements.txt` | `conda list --export > requirements.txt` |
-| Recriar | `pip install -r requirements.txt` | `conda env create --name myenv --file ENV.yml` |
+| Exportar | `pip freeze > requirements.txt` | `conda env export > ENV.yml` |
+| Recriar | `pip install -r requirements.txt` | `conda env create --file ENV.yml` |
+
+Exporte e recrie sempre com o **mesmo arquivo**: `requirements.txt` no pip, `ENV.yml` no conda. O `ENV.yml` já guarda o nome do ambiente, por isso o `conda env create` não precisa de `--name`.
 
 ## requirements.txt
 
@@ -2828,8 +2830,8 @@ O traceback mostra o caminho até o erro. Leia **de baixo para cima**: a última
 > No caderno ficou: "IndexError: elemento inexistente em dicionário ou lista".
 > O certo: em lista é `IndexError`; em dicionário é **`KeyError`**.
 
-> [!ver] Ver também
-> Tipos de erro e `try/except` começam em [1.2](#c1-2) e continuam em [5.4](#c5-4).
+> [!relembrando] try / except
+> O `try` roda um código que pode dar erro; se der, o `except` pega o erro e o programa segue em vez de parar. Ex.: `float('abc')` dentro de um `try` cai no `except ValueError`. Começou no [1.2](#c1-2) e foi a fundo no [5.4](#c5-4).
 
 
 # ===== 6.2-python-em-mais-detalhes =====
@@ -3596,8 +3598,8 @@ Regras: mesma quantidade de colunas, na mesma ordem, com tipos compatíveis. Os 
 
 Para contar depois do UNION, coloque-o numa subconsulta: `SELECT COUNT(sub.name) FROM (... UNION ...) AS sub;` (o `;` só no final de tudo).
 
-> [!ver] Ver também
-> O mesmo raciocínio de junções no pandas: `merge` com `how='inner'/'left'/'right'/'outer'` em [3.7](#c3-7). `concat` é o UNION ALL do pandas.
+> [!relembrando] Junções no pandas (3.7)
+> `df1.merge(df2, on='id', how='left')` faz o mesmo que o LEFT JOIN: mantém todas as linhas da esquerda. O `how` aceita `'inner'`, `'left'`, `'right'` e `'outer'`, como os JOINs. E `pd.concat([df1, df2])` empilha tabelas, como o UNION ALL. Detalhes no [3.7](#c3-7).
 
 ## NULL e CASE
 
@@ -3934,7 +3936,7 @@ A pergunta que decide: **esse gasto existe por causa de cada venda, ou existe de
 > [!dica] E a compra do carro?
 > Não é despesa, é investimento. Na vida real ela entra aos poucos como custo operacional (depreciação). O curso não cobre isso.
 
-## ROI, ROMI e ROAS: a tabela única
+## ROI, ROMI e ROAS
 
 O lucro olha um período. O **retorno** olha o dinheiro colocado em alguma coisa e pergunta: "quanto voltou do que eu gastei?". Muda só o tamanho do que se olha: o negócio inteiro (ROI), o marketing (ROMI) ou uma única campanha de anúncio (ROAS).
 
@@ -3943,15 +3945,15 @@ O lucro olha um período. O **retorno** olha o dinheiro colocado em alguma coisa
 | ROI do investimento | O dinheiro posto no negócio já voltou? | (lucro líquido − investimento) ÷ investimento | Fábrica: investiu 1 milhão, lucro de 200 mil: (200 mil − 1 milhão) ÷ 1 milhão = **−80%** | 0% |
 | ROI do período | O negócio ganhou mais do que gastou no período? | (receita − custos) ÷ custos | Receita de 100 mil, custos de 80 mil: **25%** | 0% |
 | ROMI sobre a verba | O marketing trouxe mais do que custou? | (receita − marketing) ÷ marketing | Campanha de 100 mil que trouxe 150 mil: **50%** | 0% |
-| ROMI pelo lucro bruto | A mesma, sem descontar a verba | lucro bruto ÷ marketing | A mesma campanha: 150 ÷ 100 = **150%** | 100% |
+| ROMI pelo lucro bruto | Quanto voltou para cada real de marketing, sem descontar a verba? | lucro bruto ÷ marketing | Jogo digital, que não tem custo de mercadoria (lucro bruto = receita): campanha de 100 mil, lucro bruto de 150 mil: **150%** | 100% |
 | ROMI por cliente | Cada cliente paga o que custou para trazer? | LTV ÷ CAC | LTV de R$ 120, CAC de R$ 80: **1,5** | 1 |
 | ROAS | Essa campanha de anúncio vendeu mais do que custou? | receita da campanha ÷ custo da campanha | Custou 2 mil, vendeu 5 mil: **250%** | 100% |
 
 Termos da tabela: **LTV** é o lucro bruto que um cliente traz enquanto compra, e **CAC** é quanto custou trazer esse cliente (os dois no [8.3](#c8-3)). **ROAS** (*return on ad spend*) mede uma campanha de anúncio só ([9.1](#c9-1)).
 
-Lendo o resultado: abaixo do empate, ainda não recuperou o que gastou; no empate, empatou; acima, recuperou e lucrou. O ROI de −80% da fábrica quer dizer que ainda falta recuperar 80% do investimento.
+Lendo o resultado: abaixo do empate, ainda não recuperou o que gastou; no empate, empatou; acima, recuperou e lucrou. No ROI do investimento, o lucro líquido é o **acumulado** desde que o dinheiro foi posto: a fábrica já lucrou 200 mil dos 1 milhão investidos, então o ROI de −80% quer dizer que ainda falta recuperar 80% do investimento.
 
-O ROMI pelo lucro bruto vale quando não há custo da mercadoria (jogo digital: lucro bruto = receita).
+O ROMI pelo lucro bruto só fica igual a "receita ÷ marketing" quando não há custo da mercadoria, como no jogo digital. Numa loja, desconte antes o custo do que foi vendido.
 
 > [!erro] Compare com a mesma régua
 > Metade das fórmulas **subtrai** o custo e empata em 0%; a outra metade não subtrai e empata em 100% (ou em 1). Um ROMI de 50% numa régua é o mesmo resultado que 150% na outra. Antes de comparar duas campanhas, pergunte qual fórmula a empresa usa.
@@ -4690,7 +4692,9 @@ Toda empresa quer receita e lucro, mas ninguém melhora todas as métricas ao me
 | | Antecipada (*leading*) | Defasada (*lagging*) |
 |---|---|---|
 | Quando aparece | **Antes** do resultado; dá tempo de agir | **Depois**; explica o passado |
-| Exemplos | CAC, LTV, conversão, 2ª compra em 30 dias | Receita do trimestre fechado |
+| Exemplos | CAC, LTV previsto, conversão, 2ª compra em 30 dias | Receita do trimestre fechado |
+
+Na tabela: **CAC** é quanto custa trazer um cliente novo, e **LTV** é quanto um cliente rende enquanto compra (os dois no [8.3](#c8-3)). O LTV completo só se conhece depois, por isso aqui ele entra como **previsto**: estimado pelas primeiras compras, ele avisa antes se a receita vai vir.
 
 Uma métrica antecipada boa anda junto com o resultado: o Facebook viu que quem tinha 10 amigos continuava postando, ajudou os novos a chegar nos 10 e a retenção subiu. Uma furada sobe sozinha: o streaming mediu filmes vistos no mês grátis; o pessoal assistiu muito e não assinou.
 
@@ -4715,6 +4719,7 @@ Ticket médio = receita // nº de compras
 > Anúncio numa rede nova trouxe 1.000 visitantes com 1% de conversão: 10 pedidos, R$ 500, RPV caiu para R$ 0,50. Abrindo de outro jeito: gastou R$ 800 para 10 clientes, **CAC = R$ 80**, LTV de R$ 50. Cada cliente dessa rede dá R$ 30 de prejuízo.
 >
 > Aqui o LTV é **receita** por cliente (R$ 500 ÷ 10), e não lucro bruto como no [8.3](#c8-3). Com o lucro bruto, que é menor, o prejuízo seria ainda maior.
+>
 > Se uma decomposição não explica o problema, abra a métrica de outro jeito.
 
 ## Métricas por parte interessada
@@ -4742,11 +4747,15 @@ A mesma pergunta ("quanto voltou do que gastei?") em três níveis de zoom.
 
 ROI olha o negócio inteiro, ROMI só o dinheiro posto em marketing, ROAS uma única campanha de anúncio (*return on ad spend*: quanto a campanha vendeu para cada real gasto nela).
 
+| | ROI | ROMI | ROAS |
+|---|---|---|---|
+| Exemplo | Receita 100 mil, custos 80 mil: **25%** | Marketing de 10 mil trouxe 40 mil: (40 − 10) ÷ 10 = **300%** | Custou 2 mil, vendeu 5 mil: **250%** |
+
 > [!erro] O ponto de empate muda
 > O ROI e o ROMI sobre a verba **subtraem** o custo: empatar é 0%. O ROAS **não** subtrai: empatar é 100%, e um ROAS de 80% já é prejuízo.
 
 > [!relembrando] As fórmulas
-> Todas as fórmulas de ROI, ROMI e ROAS, cada uma com a pergunta que responde, um exemplo e onde empata, estão juntas na tabela do [8.1](#c8-1). A escada do lucro também está lá.
+> Todas as fórmulas de ROI, ROMI e ROAS, cada uma com a pergunta que responde, um exemplo e onde empata, estão juntas na tabela do [8.1](#c8-1). O caminho da receita até o lucro líquido também está lá, na seção "Curso × vida real".
 
 ## Diário de experimentos
 
@@ -4868,7 +4877,7 @@ Para responder "quanto?": perguntar para muita gente, olhar os dados que já exi
 > | A · botão pequeno | 14.000 | 140 | 1% |
 > | B · botão grande | 14.000 | 175 | 1,25% |
 >
-> 1,25 ÷ 1 = 1,25: **25% a mais** de conversão em termos relativos, ou **0,25 ponto percentual** em termos absolutos. Duas semanas de teste, e o botão grande foi para todo mundo.
+> 1,25 ÷ 1 = 1,25: **25% a mais** de conversão em termos relativos, ou **0,25 ponto percentual** em termos absolutos. O botão grande foi para todo mundo. A lição não mostra o teste, mas a conta fecha: com 14.000 pessoas por grupo, o valor-p da diferença dá cerca de 0,047, logo abaixo de 0,05. Passou do acaso, por pouco.
 
 > [!regra] Qual usar?
 > Comparar duas versões de uma página (mudar o desenho de um bloco ou mudar ele de lugar): **teste A/B**.
@@ -4919,11 +4928,6 @@ Tira a data → Junta por grupo → Soma tudo → Pedidos ÷ visitantes
 >
 > Somando por grupo: A = 1.020 visitantes e 21 pedidos; B = 1.000 e 27. Conversão: 21 ÷ 1.020 = 0,0206 e 27 ÷ 1.000 = 0,0270. **Na amostra, B converteu mais.**
 
-Isso vale para **estas** pessoas. Uma diferença pequena pode ser só sorte do sorteio: com outros visitantes, o resultado poderia virar. Antes de levar a versão B para todo mundo, falta testar se a diferença passa do acaso. O teste próprio para comparar duas conversões vem mais à frente no curso; a lógica é a mesma do teste t.
-
-> [!relembrando] Valor-p (capítulo 4.3)
-> O valor-p é a chance de aparecer uma diferença desse tamanho se A e B, no fundo, fossem iguais. Se ele ficar abaixo do alpha combinado antes (por exemplo 0,05), a diferença dificilmente é acaso. Detalhes no [4.3](#c4-3).
-
 ```python
 # 1. junta por grupo
 data_new = (
@@ -4940,11 +4944,20 @@ data_new['ordersToVisitorsRatio'] = (
 ```
 
 > [!erro] Armadilha: o .format vira texto
-> Depois do `.format`, a coluna guarda **texto** ("0.0124"), não número. Não dá mais para fazer conta com ela. Se a ideia é só arredondar e continuar calculando, use `.round(4)`.
+> Depois do `.format`, a coluna guarda **texto** ("0.0206"), não número. Não dá mais para fazer conta com ela. Se a ideia é só arredondar e continuar calculando, use `.round(4)`.
+
+### B ganhou mesmo?
+
+**Não dá para dizer.** B converteu mais **nesta amostra**, mas a diferença é pequena e os grupos têm só uns mil visitantes. Fazendo o teste estatístico próprio para comparar duas conversões (ele vem mais à frente no curso), o valor-p dá cerca de **0,34**: bem acima de 0,05. Mesmo com A e B iguais, uma diferença desse tamanho ou maior apareceria só por sorte do sorteio em cerca de um a cada três testes. Conclusão: ainda não dá para trocar A por B; o certo é continuar o teste com mais gente.
+
+Compare com o botão do Tom, lá em cima: com 14.000 pessoas por grupo, a diferença passou do acaso.
+
+> [!relembrando] Valor-p (capítulo 4.3)
+> O valor-p é a chance de aparecer uma diferença **desse tamanho ou maior** se A e B, no fundo, fossem iguais. O **alpha** é o limite combinado antes do teste (quase sempre 0,05): é o risco que você aceita de achar diferença onde não tem. Regra de bolso: valor-p abaixo do alpha, a diferença é real; acima, **não decida** ainda. Detalhes no [4.3](#c4-3).
 
 ## lambda, map e o molde do format
 
-**lambda** é uma função pequena, sem nome, montada na hora. O que ela faz é o que vem depois dos dois pontos: `lambda x: x * 100` vira porcentagem; `lambda x: "boa" if x > 0.012 else "fraca"` classifica.
+**lambda** é uma função pequena, sem nome, montada na hora. O que ela faz é o que vem depois dos dois pontos: `lambda x: x * 100` vira porcentagem; `lambda x: "boa" if x > 0.025 else "fraca"` classifica.
 
 **map** leva cada valor da coluna, um por um, até a função e põe o resultado no lugar: `pd.Series([1, 2, 3]).map(lambda x: x * 3)` dá 3, 6, 9.
 
@@ -4958,7 +4971,7 @@ data_new['ordersToVisitorsRatio'] = (
 
 ## "B é quase 20% melhor": de onde vem?
 
-Imagine um teste em que A converteu 1,05% e B converteu 1,25% (são os números do exemplo da lição do curso, não vêm de uma tabela deste guia). Dá para medir a diferença de dois jeitos, e os dois estão certos:
+Este é um terceiro exemplo, separado do Brigadeiro e do Tom, só para treinar a conta. Na lição do curso, um teste deu A com 1,05% de conversão e B com 1,25% (os números vêm do texto da lição; não há tabela por trás). Dá para medir a diferença de dois jeitos, e os dois estão certos:
 
 ```formula
 Diferença absoluta (p.p.) = conversão B − conversão A
@@ -4972,3 +4985,5 @@ Diferença relativa (%) = (razão − 1) × 100
 > **Relativa:** 1,25 ÷ 1,05 = 1,19 → **19% a mais**.
 >
 > É como o brigadeiro de R$ 5 que foi para R$ 6: subiu R$ 1 ou 20%. Errado seria dizer "20 pontos percentuais", que levaria B a 21,05%.
+>
+> E os 19% também são **da amostra**: só viram resultado de verdade se a diferença passar no teste (valor-p abaixo do alpha).

@@ -48,7 +48,7 @@ CARD_TITLES = {
     "dica": "Dica",
     "ex": "Exemplo",
     "comp": "Comparação",
-    "ver": "Ver também",
+    "ver": "Mais à frente",
     "novo": "Complemento",
     "relembrando": "Relembrando",
 }
@@ -486,6 +486,8 @@ def main():
     final.save(OUT_PDF, garbage=4, deflate=True, deflate_fonts=True)
     final.close()
     print(f"ok: {OUT_PDF.name} ({n} páginas)")
+    import checar_pdf
+    checar_pdf.main(toc)
     copy_to_drive()
 
 
@@ -499,9 +501,14 @@ def named_to_page_links(doc):
         for link in named:
             page.delete_link(link)
         for link in named:
+            # o Chrome grava a altura contando de baixo para cima; o link direto
+            # conta de cima para baixo. Sem inverter, o leitor ia parar no pé da página.
+            alvo = doc[link["page"]]
+            to = link.get("to")
+            y = alvo.rect.height - to.y if to else 0
             page.insert_link({"kind": pymupdf.LINK_GOTO, "from": link["from"],
                               "page": link["page"],
-                              "to": link.get("to") or pymupdf.Point(0, 0), "zoom": 0})
+                              "to": pymupdf.Point(0, max(0, y)), "zoom": 0})
 
 
 # Cópia no Google Drive (pasta sincronizada pelo Drive para computador).

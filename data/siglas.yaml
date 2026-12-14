@@ -105,7 +105,7 @@
   caps: ["8.4"]
 - sigla: "LTV"
   significado: "Lifetime Value"
-  desc: "Lucro bruto que um cliente traz durante todo o tempo em que compra."
+  desc: "Quanto um cliente rende durante todo o tempo em que compra. No 8.3 é lucro bruto; no exemplo do 9.1, receita por cliente."
   caps: ["8.3", "9.1"]
 - sigla: "MAR"
   significado: "Missing At Random"

@@ -97,7 +97,7 @@
 
 - nome: LTV (valor do tempo de vida do cliente)
   formula: "LTV = lucro bruto da coorte // clientes da coorte"
-  legenda: "Somado ao longo dos meses de vida. Regra de ouro: LTV > CAC."
+  legenda: "Somado ao longo dos meses de vida. Regra de ouro: LTV > CAC. Esta é a versão do 8.3 (lucro bruto); o exemplo do 9.1 usa receita por cliente."
   caps: ["8.3", "9.1"]
 
 - nome: Margem bruta
