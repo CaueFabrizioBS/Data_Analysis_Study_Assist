@@ -51,6 +51,7 @@ CARD_TITLES = {
     "ver": "Mais à frente",
     "novo": "Complemento",
     "relembrando": "Relembrando",
+    "teste": "Teste rápido",
 }
 
 MD_EXT = ["fenced_code", "tables", "sane_lists", "attr_list", "md_in_html"]

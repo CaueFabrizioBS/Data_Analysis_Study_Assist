@@ -3931,6 +3931,8 @@ A pergunta que decide: **esse gasto existe por causa de cada venda, ou existe de
 |---|---|---|
 | Custo primário | Só porque houve venda (vendeu mais, gastou mais) | Mercadoria para revender, matéria-prima, embalagem, combustível da corrida no táxi |
 | Custo operacional | De qualquer jeito, para a empresa funcionar | Salários, aluguel, marketing, software, contador, combustível do carro da empresa |
+
+O marketing entra aqui como operacional porque a campanha é paga antes, venda ou não. No [8.3](#c8-3) ele aparece como custo **variável**: lá a pergunta é outra, e o 8.3 explica a diferença.
 | Impostos e empréstimos | Obrigações com governo e bancos | Imposto (6% no curso), juros |
 
 > [!dica] E a compra do carro?
@@ -4038,11 +4040,13 @@ Dado diário é ruidoso; por semana ou mês o padrão aparece. Mas:
 > O certo: 173 registros ÷ 25.000 cliques = **0,692%**.
 
 ```python
-funnel_daily['week'] = funnel_daily['date'].dt.week     # pandas antigo; novo: .dt.isocalendar().week
+funnel_daily['week'] = funnel_daily['date'].dt.isocalendar().week   # nº da semana no ano
 weekly = funnel_daily.groupby('week')[['impressions', 'clicks', 'registrations']].sum()
 weekly['ctr, %'] = weekly['clicks'] / weekly['impressions'] * 100
 weekly['cr, %'] = weekly['registrations'] / weekly['clicks'] * 100
 ```
+
+No curso aparece `.dt.week`, que saiu do pandas novo; `.dt.isocalendar().week` dá o mesmo número.
 
 > [!regra] Vale para toda métrica relativa
 > Se a métrica é um número dividido por outro (CTR, CR, conversão, margem), nunca tire a média dela. **Some as partes e divida de novo.**
@@ -4066,7 +4070,9 @@ users = events.pivot_table(index='uid', columns='event_name',
                            values='event_time', aggfunc='min')    # a primeira vez de cada evento
 ```
 
-**Passo 2: um teste por etapa**, cada um carregando o anterior:
+Vira uma tabela com uma linha por usuário e uma coluna por evento. Em cada célula, o horário da **primeira** vez que ele fez aquilo (`aggfunc='min'`: o menor horário). Quem nunca fez fica com `NaN`.
+
+**Passo 2: um teste por etapa**, cada um carregando o anterior. Cada linha dá uma coluna de `True`/`False`: `~` inverte (não é vazio = fez a etapa) e `&` exige as duas coisas ao mesmo tempo (passou na anterior **e** fez esta depois dela).
 
 ```python
 step_1 = ~users['pageview'].isna()
@@ -4094,6 +4100,13 @@ Conversão final: 8,9% no simples, 5,8% com sequência. Os "fora da ordem" entra
 | Com sequência | Estudar a transição entre etapas, achar rotas inesperadas e bugs |
 | Os dois juntos | A diferença mostra quanta gente foge do caminho |
 
+> [!teste] Teste rápido
+> 1. Segunda teve 2 registros em 100 cliques; terça, 30 em 1.000. Qual o CR dos dois dias juntos?
+>
+> 2. O funil mostra que só 10% passam do checkout para o pagamento. Isso já diz o que está errado?
+>
+> *Respostas: 1) 32 ÷ 1.100 ≈ 2,9% (some antes, divida depois; a média das taxas, 2,5%, erra). 2) Não: diz **onde** olhar. O porquê vira hipótese e teste.*
+
 
 # ===== 8.2-analise-de-coortes =====
 
@@ -4108,6 +4121,8 @@ fontes: ["82 Análise de Coortes"]
 ## O que é uma coorte
 
 Um grupo de pessoas que fez **o mesmo evento** no **mesmo período**.
+
+É como a turma da escola: todo mundo que entrou em 2019 é a turma de 2019, e dá para acompanhar quantos dela chegaram ao terceiro ano.
 
 ```fluxo
 Evento + Período = Coorte
@@ -4150,6 +4165,8 @@ orders.groupby('first_order_month').agg(
     {'order_id': 'nunique', 'customer_id': 'nunique', 'revenue': 'sum'})
 ```
 
+O `join` cola na tabela de pedidos a coluna `first_order_date`, casando pelo `customer_id` (como um `merge`). O `transform('min')` faz as duas coisas de uma vez: calcula o mínimo de cada cliente e repete o valor em todas as linhas dele, então o resultado já tem o tamanho da tabela.
+
 > [!dica] Versões do pandas
 > `astype('datetime64[M]')` funciona no pandas do curso. Em versões novas, use `dt.to_period('M').dt.to_timestamp()`.
 
@@ -4162,6 +4179,9 @@ orders.groupby('first_order_month').agg(
 
 - **Absoluto:** contagem ou soma, sem divisão (receita, número de clientes).
 - **Relativo:** um absoluto dividido por outro (receita ÷ clientes = receita por usuário). As partes precisam ter ligação: receita ÷ compras faz sentido; tamanho da compra ÷ passos até a loja, não.
+
+> [!relembrando] Some primeiro, divida depois (8.1)
+> Valor relativo de um grupo se calcula somando as partes e dividindo de novo, nunca tirando a média das taxas. Detalhes no [8.1](#c8-1).
 
 ## Tabela de coortes
 
@@ -4211,6 +4231,9 @@ revenue_per_user_pivot = g.pivot_table(index='first_order_month',
 
 Agora cada coluna compara as coortes na mesma idade. A subtração dá dias; dividir pelo mês do numpy (média de 30,44 dias) dá fração, por isso o `round`.
 
+> [!dica] Se der erro no pandas novo
+> O `np.timedelta64(1, 'M')` não é mais aceito. A conta que funciona em qualquer versão: `(fim.dt.year - início.dt.year) * 12 + (fim.dt.month - início.dt.month)`. Ex.: de nov/2019 a fev/2020 = 1 × 12 + (2 − 11) = **3** meses.
+
 ## Mapa de calor
 
 Pintar as células faz os padrões saltarem aos olhos.
@@ -4236,7 +4259,7 @@ sns.heatmap(revenue_per_user_pivot, annot=True, fmt='.1f',
 
 ## Retenção e cancelamento
 
-O exemplo é o Minder, um app de encontros: quem continua procurando e quem desistiu.
+O exemplo é o Minder, um app de encontros: quem continua procurando e quem desistiu. A retenção compara com o **começo** da coorte; o cancelamento (*churn rate*) compara com a **semana anterior**.
 
 ```formula
 Retenção (%) = ativos na semana n // ativos na semana 0
@@ -4251,7 +4274,7 @@ Cancelamento (%) = (razão − 1) × 100
 | 2 | 500 | 50% | −28,6% |
 | 3 | 550 | 55% | +10% (alguns voltaram) |
 
-Retenção nunca é negativa. O cancelamento negativo é gente saindo; positivo, gente voltando.
+Retenção nunca é negativa. O cancelamento é uma variação: **negativo** quer dizer que a turma encolheu em relação à semana anterior (gente saindo), **positivo** quer dizer que cresceu (gente voltando). Nas frases do dia a dia se diz "o churn foi de 30%", sem o sinal.
 
 **Coortes semanais** (em app, esperar um mês para decidir é demais). A semana é identificada pela segunda-feira:
 
@@ -4328,6 +4351,13 @@ Para comparar, uma função calcula a retenção média por semana de vida e rod
 > [!erro] Andar junto não é causar
 > Quem pede 5 cafés já era um cliente animado antes da promoção. Grupos pequenos (≈ 50 usuários) oscilam muito. A análise aponta a hipótese; um teste A/B confirma.
 
+> [!teste] Teste rápido
+> 1. Em junho, a coorte de janeiro tem 300 clientes ativos e a de maio tem 800. A de maio é melhor?
+>
+> 2. Semana 0: 1.000 ativos; semana 1: 600. Qual a retenção e qual o cancelamento da semana 1?
+>
+> *Respostas: 1) Não dá para dizer: em junho, janeiro tem 5 meses de vida e maio só 1. Compare na mesma idade. 2) Retenção 600 ÷ 1.000 = 60%; cancelamento 600 ÷ 1.000 − 1 = −40%.*
+
 
 # ===== 8.3-unit-economics =====
 
@@ -4348,8 +4378,17 @@ Em vez de olhar o mês inteiro, a economia unitária olha **uma unidade vendida*
 | Comportamento | Anda junto com as vendas | Igual todo mês, vendendo muito ou pouco |
 | Exemplos | Comprar a mercadoria, entrega, marketing, bônus por venda | Aluguel, salários da equipe, energia, internet |
 
-> [!dica] Teste rápido
+> [!dica] Fixo ou variável?
 > Se eu vender o dobro, esse gasto dobra? Sim: variável. Não: fixo.
+
+> [!comp] Marketing: operacional no 8.1, variável aqui
+> As duas estão certas; cada uma responde uma pergunta.
+>
+> **Escada do lucro ([8.1](#c8-1)):** "o gasto existe por causa de cada venda?". A campanha é paga antes, vendendo ou não: **operacional**. Serve para fechar o mês: quanto a empresa lucrou.
+>
+> **Economia unitária (aqui):** "para vender o dobro, o gasto dobra?". Mais clientes pedem mais anúncio: **variável**. Serve para planejar: quanto investir e quantas vendas pagam a conta.
+>
+> É o panfleto da pizzaria: no fechamento do mês, um gasto da casa; no planejamento, quem quer o dobro de pedidos imprime o dobro de panfletos.
 
 > [!ex] Loja de bicicletas com prejuízo
 > Receita de 50 bicicletas: 10.000. Compra 5.000, entrega 500, marketing 3.000, aluguel 1.000, salários 2.000. Resultado: **−1.500**.
@@ -4441,6 +4480,7 @@ Por que lucro bruto e não receita? O cliente só "vale" o que sobra depois de p
 ## Dos pedidos ao ROMI em pandas
 
 ```python
+# margin_rate: a margem bruta da loja, um número dado pelo negócio (ex.: 0.5 = 50%)
 # 1-3. Coortes e tamanho
 orders['order_month'] = orders['order_date'].astype('datetime64[M]')
 costs['month'] = costs['date'].astype('datetime64[M]')
@@ -4471,6 +4511,7 @@ output.cumsum(axis=1).round(2)          # acumula ao longo da linha (no tempo)
 output.cumsum(axis=1).mean(axis=0)      # média entre as coortes: a coorte "típica"
 ```
 
+- `margin_rate` vira receita em lucro bruto (`gp`); `np.timedelta64(1, 'M')` é a idade do [8.2](#c8-2) (no pandas novo, a conta com ano e mês de lá).
 - `left_on` / `right_on`: quando a coluna de ligação tem nome diferente em cada tabela.
 - `cumsum`: soma o atual com todos os anteriores ([1, 2, 3] → [1, 3, 6]). `axis=1` anda pela linha.
 - `mean(axis=0)` anda pela coluna: a média entre as coortes.
@@ -4485,6 +4526,13 @@ output.cumsum(axis=1).mean(axis=0)      # média entre as coortes: a coorte "tí
 
 > [!ex] Demitir o marketing?
 > Não. Cada coorte se paga em cerca de 4 meses. O caixa está no vermelho porque a loja passou a crescer rápido: muitos clientes novos chegaram nos últimos meses e ainda não tiveram tempo de se pagar. Olhar só o caixa do mês engana em negócio que cresce.
+
+> [!teste] Teste rápido
+> 1. Uma caneca custa R$ 30, e cada uma vendida gasta R$ 18 entre produto e entrega. Os fixos são R$ 6.000 por mês. Quantas canecas pagam o mês?
+>
+> 2. LTV de R$ 90 e CAC de R$ 120. O que isso diz?
+>
+> *Respostas: 1) Sobra 30 − 18 = 12 por caneca; 6.000 ÷ 12 = **500** canecas. 2) Cada cliente rende menos do que custou para trazer (ROMI = 0,75): quanto mais clientes, maior o prejuízo. Ou o anúncio fica mais barato, ou o cliente precisa comprar mais.*
 
 
 # ===== 8.4-metricas-de-usuario =====
@@ -4529,7 +4577,7 @@ De quem usou o app na semana, quantos aparecem num dia comum? Perto de 100% é h
 ```python
 users_data['session_year'] = users_data['session_start_ts'].dt.year
 users_data['session_month'] = users_data['session_start_ts'].dt.month
-users_data['session_week'] = users_data['session_start_ts'].dt.week
+users_data['session_week'] = users_data['session_start_ts'].dt.isocalendar().week   # curso: .dt.week
 users_data['session_date'] = users_data['session_start_ts'].dt.date
 
 dau_total = users_data.groupby('session_date').agg({'id': 'nunique'}).mean()
@@ -4581,7 +4629,16 @@ ASL alto é bom em jogos, streaming e redes sociais. Num despertador, sessão cu
 | R | *Retention* (retenção) | Quantos continuam? |
 | T | *Task success* (sucesso da tarefa) | A ação objetivo foi concluída? |
 
-Para cada letra: **objetivo** (o que o produto quer) → **sinal** (o que muda no comportamento) → **métrica** (como virar número).
+Para cada letra: **objetivo** (o que o produto quer) → **sinal** (o que muda no comportamento) → **métrica** (como virar número). Não precisa usar as cinco: escolha as que respondem à pergunta da vez.
+
+> [!ex] HEART no app de entrega por drone
+> | Letra | Objetivo | Sinal | Métrica |
+> |---|---|---|---|
+> | H | Cliente satisfeito com a entrega | Dá nota alta | Nota média depois do pedido |
+> | E | Pedir sempre | Volta durante a semana | Fator de grude (DAU ÷ WAU) |
+> | A | Gente nova pedindo | Faz o 1º pedido | Novos clientes por semana |
+> | R | Não abandonar o app | Pede de novo no mês seguinte | Retenção da coorte no mês 1 |
+> | T | Pedir sem travar | Chega até o pagamento | Conversão do funil de pedido |
 
 **AARRR** ("métricas pirata"), foco no caminho até a receita, como um funil:
 
@@ -4594,6 +4651,8 @@ Aquisição → Ativação → Retenção → Referência → Receita
 - **Retenção:** quantos continuam?
 - **Referência:** recomendam?
 - **Receita:** como aumentar o que entra?
+
+**Quando usar qual:** HEART para saber se a **experiência** está boa (o produto agrada?); AARRR para achar **onde o caminho até a receita** perde gente (como um funil).
 
 ## Detecção de anomalias
 
@@ -4609,35 +4668,12 @@ Coletar e calcular → Visualizar → Isolar a fatia estranha → Procurar o mot
 
 **Fatiar para achar onde crescer:** uma conversão geral "boa" pode esconder pedaços muito ruins (noite 2% contra dia 6%; mobile 2% contra app 7%). Ali um ajuste pequeno rende mais.
 
-## Y.Metrica
-
-Ferramenta de análise web da Yandex, parecida com o Google Analytics. Sabe idade, interesses, cidade, dispositivo e navegador de quem visita.
-
-| Pergunta | Onde olhar |
-|---|---|
-| A página de entrada funciona? | Relatórios por página |
-| O que o usuário faz e onde trava? | Session Replay (grava a sessão) |
-| Que partes da página ninguém vê? | Mapa de rolagem e de calor |
-| Por que não terminam o cadastro? | Analítica de formulários |
-
-**API de Logs:** o painel mostra dados agregados; a API baixa os dados brutos (uma linha por visita). Fluxo: token → `evaluate` (GET: cabe?) → `logrequests` (POST: cria o pedido) → espera o status virar `processed` → baixa as partes → `pd.concat`.
-
-```python
-status = 'created'
-while status == 'created':
-    time.sleep(60)                           # APIs limitam requisições
-    r = requests.get(URL_STATUS, headers=HEADERS)
-    if r.status_code == 200:
-        status = json.loads(r.text)['log_request']['status']
-
-tmp_dfs.append(pd.read_csv(StringIO(r.text), sep='\t'))   # StringIO: texto se passa por arquivo
-```
-
-> [!erro] O token é pessoal
-> Não deixe o token escrito no notebook que vai compartilhar. Guarde num arquivo separado ou numa variável de ambiente.
-
 > [!ex] Anúncio ou busca: quem fica mais?
 > Tire as visitas de 0 s, separe por fonte, compare os histogramas e teste: `st.ttest_ind(ad, organic)`. Anúncio: 60 s em média; busca: 637 s; valor-p ≈ 0. Quem chega pela busca veio procurar aquilo. Vale checar se o anúncio está levando a pessoa certa.
+
+## Ferramentas de análise web (Y.Metrica)
+
+O curso usa a Y.Metrica, da Yandex; no mercado, a mais comum é o Google Analytics. Todas fazem o mesmo: um site que registra as visitas e mostra prontas as métricas deste capítulo (visitantes, sessões, origem, conversão), com gráficos de rolagem e de cliques na página. Quando o painel não basta, elas têm uma API que entrega os dados brutos, uma linha por visita, para analisar no pandas. O acesso é por um **token** (uma senha da API): não deixe ele escrito no notebook que vai compartilhar.
 
 ## Soft skill: conheça a empresa antes de responder
 
@@ -4659,6 +4695,13 @@ df = pd.read_csv('visits.csv',
 ```
 
 Em 500 linhas: 109,7 KB → 16,2 KB. `category` não compensa quando quase todo valor é diferente (ids, URLs).
+
+> [!teste] Teste rápido
+> 1. Um app tem DAU médio de 2.000 e MAU de 20.000. Qual o fator de grude mensal, e o que ele diz?
+>
+> 2. As sessões de um app de despertador duram 15 segundos em média. Isso é um problema?
+>
+> *Respostas: 1) 2.000 ÷ 20.000 = 10%: de quem usa no mês, só 1 em 10 aparece num dia comum (uso espaçado). 2) Não: num despertador, sessão curta é o esperado. Olhe a retenção, não o ASL.*
 
 
 # ===== 9.1-hipoteses-em-negocios =====

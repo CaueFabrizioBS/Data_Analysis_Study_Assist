@@ -36,6 +36,7 @@ ICONS = {
     "ver": _I.format('<path d="M5 12h14M13 6l6 6-6 6"/>'),
     "novo": _I.format('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'),
     "relembrando": _I.format('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>'),
+    "teste": _I.format('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7"/><path d="M12 17h.01"/>'),
 }
 
 # Rabisco ao lado do título de cada capítulo
