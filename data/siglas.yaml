@@ -142,7 +142,7 @@
 - sigla: "ROAS"
   significado: "Return On Ad Spend"
   desc: "Retorno do gasto com uma campanha de anúncio."
-  caps: ["9.1"]
+  caps: ["8.1", "9.1"]
 - sigla: "ROI"
   significado: "Return On Investment"
   desc: "Retorno do investimento."

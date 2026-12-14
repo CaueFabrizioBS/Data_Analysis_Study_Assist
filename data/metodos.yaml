@@ -13,7 +13,7 @@
   lib: "dicionário"
   sig: "d.get(chave, padrao=None)"
   uso: "Lê a chave sem dar KeyError; se não existir, devolve o padrão."
-  busca: ".get("
+  caps: ["2.2"]  # fixo: a busca por ".get(" pegava requests.get e os.environ.get
 - nome: "dict.items"
   lib: "dicionário"
   sig: "d.items()"

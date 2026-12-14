@@ -168,22 +168,22 @@
 
 - nome: ROAS (retorno do gasto com anúncio)
   formula: "ROAS (%) = receita da campanha // custo da campanha"
-  legenda: "Empate em 100%: ROAS de 80% é prejuízo."
-  caps: ["9.1"]
+  legenda: "Mede uma campanha só. Empata em 100%: ROAS de 80% é prejuízo. Tabela com ROI e ROMI no 8.1."
+  caps: ["8.1", "9.1"]
 
 - nome: ROI (retorno do investimento)
   formula: |
-    ROI = (lucro líquido − investimento) // investimento
-    ROI (%) = (receita − custos) // custos
-  legenda: "A primeira é a do Sprint 8 (negócio inteiro); a segunda, do Sprint 9. Empate em 0%."
+    ROI do investimento = (lucro líquido − investimento) // investimento
+    ROI do período = (receita − custos) // custos
+  legenda: "O primeiro mede o dinheiro posto no negócio; o segundo, um período. Os dois empatam em 0%. Tabela completa no 8.1."
   caps: ["8.1", "9.1"]
 
 - nome: ROMI (retorno do investimento em marketing)
   formula: |
-    ROMI = (receita − marketing) // marketing
-    ROMI = lucro bruto // marketing
-    ROMI = LTV // CAC
-  legenda: "A primeira empata em 0%; as outras duas empatam em 100% (ou 1). Pergunte qual a empresa usa antes de comparar."
+    ROMI sobre a verba = (receita − marketing) // marketing
+    ROMI pelo lucro bruto = lucro bruto // marketing
+    ROMI por cliente = LTV // CAC
+  legenda: "Empatam em 0%, 100% e 1, nessa ordem. Pergunte qual a empresa usa antes de comparar. Tabela completa no 8.1."
   caps: ["8.1", "8.3", "9.1"]
 
 - nome: RPV (receita por visitante)

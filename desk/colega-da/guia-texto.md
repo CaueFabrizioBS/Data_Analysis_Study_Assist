@@ -1216,6 +1216,8 @@ Com `keep_default_na=False`, células vazias viram strings vazias `''` em vez de
 > - **MNAR** (*missing not at random*): a falta depende do próprio valor. Ex.: menores de 18 sem resposta na pergunta sobre álcool. É o caso mais difícil.
 >
 > MCAR e MAR podem ser preenchidos com valor padrão. MNAR pede investigação.
+>
+> **Como descobrir qual é:** compare a taxa de vazios entre grupos de outra coluna, por exemplo `df.groupby('faixa_idade')['resposta'].apply(lambda s: s.isna().mean())`. Taxa parecida em todos os grupos: provavelmente MCAR. Taxa que muda conforme o grupo: MAR. O MNAR não aparece nessa conta, porque depende justamente do valor que falta; aí quem ajuda é conhecer o assunto (quem teria motivo para não responder?).
 
 ## Ausentes em quantitativas: média ou mediana
 
@@ -1771,7 +1773,7 @@ fontes: ["37 Transformações de dados"]
 df.groupby(['platform', 'genre'])['critic_score'].mean()
 ```
 
-O resultado tem um índice de dois níveis (plataforma, depois gênero). Por trás está o esquema **split-apply-combine**:
+O resultado tem um índice de dois níveis (plataforma, depois gênero). Por trás está o esquema **split-apply-combine** (SAC):
 
 ```fluxo
 Split: dividir em grupos → Apply: calcular em cada grupo → Combine: juntar os resultados
@@ -2329,7 +2331,7 @@ if (results.pvalue / 2 < alpha) and (before.mean() < after.mean()):
 > Hoje dá para pedir o teste unicaudal direto: `st.ttest_1samp(screens, 4.867, alternative='less')` (ou `'greater'`). O valor-p já sai unicaudal. A plataforma do curso usa uma versão antiga, por isso o truque do `/ 2`.
 
 > [!ver] Ver também
-> No Sprint 9 os testes de hipóteses voltam aplicados a negócio: [9.1 Testes de hipóteses em negócios](#c9-1).
+> No Sprint 9 o teste de hipóteses volta para decidir um teste A/B: [9.2 Escolhendo o método experimental](#c9-2).
 
 
 # ===== 5.1-linha-de-comando =====
@@ -3932,29 +3934,27 @@ A pergunta que decide: **esse gasto existe por causa de cada venda, ou existe de
 > [!dica] E a compra do carro?
 > Não é despesa, é investimento. Na vida real ela entra aos poucos como custo operacional (depreciação). O curso não cobre isso.
 
-## ROI e ROMI
+## ROI, ROMI e ROAS: a tabela única
 
-O lucro olha um período. O retorno olha **o dinheiro colocado** para o negócio existir.
+O lucro olha um período. O **retorno** olha o dinheiro colocado em alguma coisa e pergunta: "quanto voltou do que eu gastei?". Muda só o tamanho do que se olha: o negócio inteiro (ROI), o marketing (ROMI) ou uma única campanha de anúncio (ROAS).
 
-```formula
-ROI = (LL − I) // I
-```
+| Métrica | Pergunta que responde | Fórmula | Exemplo | Empata em |
+|---|---|---|---|---|
+| ROI do investimento | O dinheiro posto no negócio já voltou? | (lucro líquido − investimento) ÷ investimento | Fábrica: investiu 1 milhão, lucro de 200 mil: (200 mil − 1 milhão) ÷ 1 milhão = **−80%** | 0% |
+| ROI do período | O negócio ganhou mais do que gastou no período? | (receita − custos) ÷ custos | Receita de 100 mil, custos de 80 mil: **25%** | 0% |
+| ROMI sobre a verba | O marketing trouxe mais do que custou? | (receita − marketing) ÷ marketing | Campanha de 100 mil que trouxe 150 mil: **50%** | 0% |
+| ROMI pelo lucro bruto | A mesma, sem descontar a verba | lucro bruto ÷ marketing | A mesma campanha: 150 ÷ 100 = **150%** | 100% |
+| ROMI por cliente | Cada cliente paga o que custou para trazer? | LTV ÷ CAC | LTV de R$ 120, CAC de R$ 80: **1,5** | 1 |
+| ROAS | Essa campanha de anúncio vendeu mais do que custou? | receita da campanha ÷ custo da campanha | Custou 2 mil, vendeu 5 mil: **250%** | 100% |
 
-> [!ex] Fábrica
-> Investiu 1.000.000, lucro líquido de 200.000: (200.000 − 1.000.000) / 1.000.000 = **−80%**. Ainda falta recuperar 80% do investimento.
-> Negativo: não recuperou. Zero: empatou. Positivo: recuperou e lucrou.
+Termos da tabela: **LTV** é o lucro bruto que um cliente traz enquanto compra, e **CAC** é quanto custou trazer esse cliente (os dois no [8.3](#c8-3)). **ROAS** (*return on ad spend*) mede uma campanha de anúncio só ([9.1](#c9-1)).
 
-**ROMI** é o mesmo raciocínio para marketing. Existem duas fórmulas:
+Lendo o resultado: abaixo do empate, ainda não recuperou o que gastou; no empate, empatou; acima, recuperou e lucrou. O ROI de −80% da fábrica quer dizer que ainda falta recuperar 80% do investimento.
 
-| Fórmula | Campanha de 100 mil que trouxe 150 mil | Empate em |
-|---|---|---|
-| (receita − despesa) ÷ despesa | (150 − 100) / 100 = **50%** | 0% |
-| lucro bruto ÷ despesa | 150 / 100 = **150%** | 100% |
+O ROMI pelo lucro bruto vale quando não há custo da mercadoria (jogo digital: lucro bruto = receita).
 
-A segunda vale quando não há custo primário (jogo digital: lucro bruto = receita).
-
-> [!erro] Compare ROMI com a mesma régua
-> As duas fórmulas contam a mesma história com réguas diferentes. Antes de comparar duas campanhas, pergunte qual fórmula a empresa usa.
+> [!erro] Compare com a mesma régua
+> Metade das fórmulas **subtrai** o custo e empata em 0%; a outra metade não subtrai e empata em 100% (ou em 1). Um ROMI de 50% numa régua é o mesmo resultado que 150% na outra. Antes de comparar duas campanhas, pergunte qual fórmula a empresa usa.
 
 ## Curso × vida real
 
@@ -4422,8 +4422,10 @@ A economia por venda ignora quem volta a comprar. Empresas compram **clientes**,
 ```formula
 LTV = lucro bruto da coorte // clientes da coorte
 CAC = gasto com marketing // clientes novos
-ROMI = LTV // CAC
 ```
+
+> [!relembrando] ROMI por cliente
+> Com LTV e CAC dá para calcular o ROMI por cliente: **ROMI = LTV ÷ CAC**. Empata em 1 (o cliente pagou o que custou para ser trazido). As outras fórmulas de ROI, ROMI e ROAS estão na tabela do [8.1](#c8-1).
 
 > [!regra] Regra de ouro
 > **LTV > CAC.** O cliente rende mais do que custou para ser atraído.
@@ -4639,7 +4641,7 @@ tmp_dfs.append(pd.read_csv(StringIO(r.text), sep='\t'))   # StringIO: texto se p
 
 "Que métrica você usaria para medir engajamento?" → "Duração média da sessão." Mas o app era de relógio de saúde: abre, olha e fecha. Sessão curta é o normal. Pergunte antes como as pessoas usam o app e o que conta como sucesso.
 
-Antes da entrevista: área, produtos que dão mais lucro, se vende para pessoas (B2C) ou empresas (B2B). Nas duas primeiras semanas: metas, KPIs do setor, com quem vai trabalhar.
+Antes da entrevista: área, produtos que dão mais lucro, se vende para pessoas (B2C) ou empresas (B2B). Nas duas primeiras semanas: metas, KPIs do setor (*key performance indicators*, os indicadores-chave: as métricas que a empresa escolheu para saber se está batendo a meta), com quem vai trabalhar.
 
 ## Bônus: deixar o pandas mais leve
 
@@ -4667,9 +4669,6 @@ title: Métricas-chave e hipóteses em negócios
 fontes: ["91 Intro Testes de Hip em Negócios"]
 ---
 
-> [!novo] Capítulo em andamento
-> Este sprint começou agora. O capítulo cresce conforme suas anotações no Drive avançam.
-
 ## Qual métrica importa para a empresa?
 
 Toda empresa quer receita e lucro, mas ninguém melhora todas as métricas ao mesmo tempo, e às vezes uma atrapalha a outra. O analista primeiro descobre **o objetivo da empresa agora**.
@@ -4686,17 +4685,17 @@ Toda empresa quer receita e lucro, mas ninguém melhora todas as métricas ao me
 > [!regra] Regra de ouro
 > Antes de escolher a métrica, pergunte: "o que essa empresa está tentando conseguir agora?".
 
-## Métrica principal × defasada
+## Métrica antecipada × defasada
 
-| | Principal (*leading*) | Defasada (*lagging*) |
+| | Antecipada (*leading*) | Defasada (*lagging*) |
 |---|---|---|
 | Quando aparece | **Antes** do resultado; dá tempo de agir | **Depois**; explica o passado |
 | Exemplos | CAC, LTV, conversão, 2ª compra em 30 dias | Receita do trimestre fechado |
 
-Uma métrica principal boa anda junto com o resultado: o Facebook viu que quem tinha 10 amigos continuava postando, ajudou os novos a chegar nos 10 e a retenção subiu. Uma furada sobe sozinha: o streaming mediu filmes vistos no mês grátis; o pessoal assistiu muito e não assinou.
+Uma métrica antecipada boa anda junto com o resultado: o Facebook viu que quem tinha 10 amigos continuava postando, ajudou os novos a chegar nos 10 e a retenção subiu. Uma furada sobe sozinha: o streaming mediu filmes vistos no mês grátis; o pessoal assistiu muito e não assinou.
 
 > [!dica] Teste antes de confiar
-> "Se essa métrica subir, o resultado que eu quero sobe depois?" Se não dá para responder "sim" com dados, não é métrica principal.
+> "Se essa métrica subir, o resultado que eu quero sobe depois?" Se não dá para responder "sim" com dados, não é métrica antecipada.
 
 ## Decomposição de métricas
 
@@ -4714,6 +4713,8 @@ Ticket médio = receita // nº de compras
 
 > [!erro] Mais visitantes sempre dá mais dinheiro?
 > Anúncio numa rede nova trouxe 1.000 visitantes com 1% de conversão: 10 pedidos, R$ 500, RPV caiu para R$ 0,50. Abrindo de outro jeito: gastou R$ 800 para 10 clientes, **CAC = R$ 80**, LTV de R$ 50. Cada cliente dessa rede dá R$ 30 de prejuízo.
+>
+> Aqui o LTV é **receita** por cliente (R$ 500 ÷ 10), e não lucro bruto como no [8.3](#c8-3). Com o lucro bruto, que é menor, o prejuízo seria ainda maior.
 > Se uma decomposição não explica o problema, abra a métrica de outro jeito.
 
 ## Métricas por parte interessada
@@ -4739,23 +4740,13 @@ Parte interessada (*stakeholder*), no sentido do curso, é quem tem interesse fi
 
 A mesma pergunta ("quanto voltou do que gastei?") em três níveis de zoom.
 
-| | ROI | ROMI | ROAS |
-|---|---|---|---|
-| Retorno de | O negócio inteiro | O marketing | Uma campanha de anúncio |
-| Custos que entram | Todos | Só os de marketing | Só a verba da campanha |
-| Exemplo | Receita 100 mil, custos 80 mil: **25%** | Marketing 10 mil, trouxe 40 mil: **300%** | Custou 2 mil, vendeu 5 mil: **250%** |
-
-```formula
-ROI (%) = (receita − custos) // custos
-ROMI (%) = (receita − marketing) // marketing
-ROAS (%) = receita da campanha // custo da campanha
-```
+ROI olha o negócio inteiro, ROMI só o dinheiro posto em marketing, ROAS uma única campanha de anúncio (*return on ad spend*: quanto a campanha vendeu para cada real gasto nela).
 
 > [!erro] O ponto de empate muda
-> ROI e ROMI **subtraem** o custo: empatar é 0%. O ROAS **não** subtrai: empatar é 100%, e um ROAS de 80% já é prejuízo.
+> O ROI e o ROMI sobre a verba **subtraem** o custo: empatar é 0%. O ROAS **não** subtrai: empatar é 100%, e um ROAS de 80% já é prejuízo.
 
-> [!ver] Ver também
-> A escada do lucro e a outra fórmula do ROI (lucro líquido − investimento) estão em [8.1](#c8-1). LTV e CAC em [8.3](#c8-3).
+> [!relembrando] As fórmulas
+> Todas as fórmulas de ROI, ROMI e ROAS, cada uma com a pergunta que responde, um exemplo e onde empata, estão juntas na tabela do [8.1](#c8-1). A escada do lucro também está lá.
 
 ## Diário de experimentos
 
@@ -4926,9 +4917,12 @@ Tira a data → Junta por grupo → Soma tudo → Pedidos ÷ visitantes
 > | 01/03 | B | 510 | 14 |
 > | 02/03 | B | 490 | 13 |
 >
-> Somando por grupo: A = 1.020 visitantes e 21 pedidos; B = 1.000 e 27. Conversão: 21 ÷ 1.020 = 0,0206 e 27 ÷ 1.000 = 0,0270. **B converteu mais.**
->
-> No exercício do curso: A = 385 ÷ 30.996 = 0,0124 e B = 419 ÷ 31.105 = 0,0135.
+> Somando por grupo: A = 1.020 visitantes e 21 pedidos; B = 1.000 e 27. Conversão: 21 ÷ 1.020 = 0,0206 e 27 ÷ 1.000 = 0,0270. **Na amostra, B converteu mais.**
+
+Isso vale para **estas** pessoas. Uma diferença pequena pode ser só sorte do sorteio: com outros visitantes, o resultado poderia virar. Antes de levar a versão B para todo mundo, falta testar se a diferença passa do acaso. O teste próprio para comparar duas conversões vem mais à frente no curso; a lógica é a mesma do teste t.
+
+> [!relembrando] Valor-p (capítulo 4.3)
+> O valor-p é a chance de aparecer uma diferença desse tamanho se A e B, no fundo, fossem iguais. Se ele ficar abaixo do alpha combinado antes (por exemplo 0,05), a diferença dificilmente é acaso. Detalhes no [4.3](#c4-3).
 
 ```python
 # 1. junta por grupo
@@ -4964,7 +4958,7 @@ data_new['ordersToVisitorsRatio'] = (
 
 ## "B é quase 20% melhor": de onde vem?
 
-A converteu 1,05%, B converteu 1,25%. Dá para medir a diferença de dois jeitos, e os dois estão certos:
+Imagine um teste em que A converteu 1,05% e B converteu 1,25% (são os números do exemplo da lição do curso, não vêm de uma tabela deste guia). Dá para medir a diferença de dois jeitos, e os dois estão certos:
 
 ```formula
 Diferença absoluta (p.p.) = conversão B − conversão A

@@ -50,6 +50,7 @@ CARD_TITLES = {
     "comp": "Comparação",
     "ver": "Ver também",
     "novo": "Complemento",
+    "relembrando": "Relembrando",
 }
 
 MD_EXT = ["fenced_code", "tables", "sane_lists", "attr_list", "md_in_html"]
@@ -84,7 +85,18 @@ def read_chapters():
 
 # ------------------------------------------------------- markdown -> html
 def md(text: str) -> str:
-    return markdown.markdown(text, extensions=MD_EXT, output_format="html5")
+    return no_hyphen_break(markdown.markdown(text, extensions=MD_EXT, output_format="html5"))
+
+
+def no_hyphen_break(h: str) -> str:
+    """No código em linha, pedaços com hífen (--file, -r) não quebram no meio;
+    a linha só quebra nos espaços. Blocos <pre> ficam como estão."""
+    def code(m):
+        parts = re.split(r"( )", m.group(1))
+        return "<code>" + "".join(f'<span class="nw">{p}</span>' if "-" in p else p for p in parts) + "</code>"
+
+    pieces = re.split(r"(<pre.*?</pre>)", h, flags=re.S)
+    return "".join(p if p.startswith("<pre") else re.sub(r"<code>(.*?)</code>", code, p) for p in pieces)
 
 
 def render_cards(body: str) -> str:
@@ -284,7 +296,7 @@ def metodos_html(chapters, chapters_by_cap, toc):
         else:
             base = it["nome"].split(" ")[0]
             needles = [f".{base}(", f"{base}("]
-        caps = [c["cap"] for c in chapters if any(n in c["body"] for n in needles)][:4]
+        caps = it.get("caps") or [c["cap"] for c in chapters if any(n in c["body"] for n in needles)][:4]
         refs = ", ".join(chapter_link(r, chapters_by_cap) for r in caps)
         parts.append(
             f'<tr><td><div class="mhead"><span class="mname">{html.escape(it["nome"])}</span>'
@@ -464,11 +476,15 @@ def main():
     html_path.write_text(doc_html, encoding="utf-8")
     raw_pdf = build_dir / "guia_raw.pdf"
     print_pdf(html_path, raw_pdf)
-    n = postprocess(raw_pdf, toc, OUT_PDF)
-    fixed_links = pymupdf.open(OUT_PDF)
-    named_to_page_links(fixed_links)
-    fixed_links.save(OUT_PDF, incremental=True, encryption=pymupdf.PDF_ENCRYPT_KEEP)
-    fixed_links.close()
+    step = build_dir / "guia_pos.pdf"
+    n = postprocess(raw_pdf, toc, step)
+    final = pymupdf.open(step)
+    named_to_page_links(final)
+    # só as letras usadas das fontes (o número da página e o botão "Sumário"
+    # embutiam a Segoe UI inteira) e um arquivo limpo, sem salvamento incremental
+    final.subset_fonts()
+    final.save(OUT_PDF, garbage=4, deflate=True, deflate_fonts=True)
+    final.close()
     print(f"ok: {OUT_PDF.name} ({n} páginas)")
     copy_to_drive()
 
