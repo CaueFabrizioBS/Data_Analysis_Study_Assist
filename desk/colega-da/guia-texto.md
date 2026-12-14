@@ -3,6 +3,14 @@
 
 # ===== 1.1-profissao-e-jupyter =====
 
+---
+sprint: 1
+sprint_title: Fundamentos de Python
+cap: "1.1"
+title: A profissão e o Jupyter Notebook
+fontes: ["11 Conheça sua nova profissão"]
+---
+
 ## O que faz um analista de dados
 
 O analista pega dados brutos e transforma em algo que outra pessoa entende e usa para decidir. Num projeto, o caminho costuma ser este:
@@ -31,6 +39,14 @@ Coleta de requisitos → Combinação de dados → Preparação dos dados → An
 
 
 # ===== 1.2-variaveis-tipos-aritmetica =====
+
+---
+sprint: 1
+sprint_title: Fundamentos de Python
+cap: "1.2"
+title: Variáveis, tipos de dados e operações aritméticas
+fontes: ["12 Variáveis, tipos de dados e Operações Aritméticas"]
+---
 
 ## Variáveis
 
@@ -166,6 +182,14 @@ print('Seguimos adiante!')
 
 # ===== 1.3-strings =====
 
+---
+sprint: 1
+sprint_title: Fundamentos de Python
+cap: "1.3"
+title: Strings
+fontes: ["13 Strings"]
+---
+
 ## Criando strings
 
 String é texto entre aspas. Se o texto tem aspa simples dentro, envolva com aspas duplas: `"quero um copo d'água"`.
@@ -255,6 +279,14 @@ print(f'{name} tem {age} anos e {height} cm de altura')
 
 
 # ===== 1.4-listas =====
+
+---
+sprint: 1
+sprint_title: Fundamentos de Python
+cap: "1.4"
+title: Listas
+fontes: ["14 Listas"]
+---
 
 ## O básico
 
@@ -351,6 +383,14 @@ min(movies_duration)   # 126
 
 # ===== 1.5-ciclos =====
 
+---
+sprint: 1
+sprint_title: Fundamentos de Python
+cap: "1.5"
+title: Ciclos (for e while)
+fontes: ["15 Ciclos"]
+---
+
 ## for
 
 Repete um bloco de código para cada item de uma lista (ou caractere de uma string). Em vez de cinco `print(film_genres[0])`, `print(film_genres[1])`..., você escreve:
@@ -443,6 +483,14 @@ A condição é checada **antes** de cada volta. Quando `total_weight` passa de 
 
 # ===== 1.6-condicionais =====
 
+---
+sprint: 1
+sprint_title: Fundamentos de Python
+cap: "1.6"
+title: Instruções condicionais
+fontes: ["16 Instruções condicionais"]
+---
+
 ## Expressões lógicas
 
 Uma expressão lógica dá `True` ou `False`. É ela que decide qual caminho o código segue: SE isso for verdade, ENTÃO faça aquilo.
@@ -532,6 +580,14 @@ for movie in movies_info:
 
 # ===== 2.2-dicionarios =====
 
+---
+sprint: 2
+sprint_title: Python para dados e pandas
+cap: "2.2"
+title: Dicionários
+fontes: ["22 Dicionários"]
+---
+
 ## O que é
 
 Dicionário guarda pares **chave: valor**. Parece uma lista, só que em vez de buscar pela posição (`lista[0]`), você busca pelo nome (`dic['SU2222']`).
@@ -611,6 +667,14 @@ Resultado: `{'Healthcare': [150000, 193000], 'Telecom': [250000, 310000], ...}`
 
 
 # ===== 2.3-funcoes =====
+
+---
+sprint: 2
+sprint_title: Python para dados e pandas
+cap: "2.3"
+title: Funções
+fontes: ["23 Funções"]
+---
 
 ## Sintaxe
 
@@ -706,6 +770,14 @@ print(result)                        # A omelete está pronta!  (a global não m
 
 
 # ===== 2.4-pandas =====
+
+---
+sprint: 2
+sprint_title: Python para dados e pandas
+cap: "2.4"
+title: Biblioteca pandas
+fontes: ["24 Biblioteca Pandas"]
+---
 
 ## DataFrame
 
@@ -806,6 +878,14 @@ Filtrar linhas → Escolher a coluna → mean / count / sum
 
 
 # ===== 2.5-pre-processamento =====
+
+---
+sprint: 2
+sprint_title: Python para dados e pandas
+cap: "2.5"
+title: Pré-processamento de dados
+fontes: ["25 Pré-processamentos"]
+---
 
 ## Por que limpar antes de analisar
 
@@ -942,6 +1022,14 @@ exoplanet.groupby('discovered')['radius'].mean()      # raio médio por ano
 
 # ===== 3.1-leitura-e-visao-geral =====
 
+---
+sprint: 3
+sprint_title: Manipulação de dados com pandas
+cap: "3.1"
+title: Leitura e visão geral dos dados
+fontes: ["31 Leitura e visual de dados"]
+---
+
 ## CSV que não vem no padrão
 
 CSV quer dizer *comma-separated values*, mas o arquivo pode usar outro separador: ponto e vírgula, barra vertical `|`, tabulação (`.tsv`). Lido sem ajuste, tudo cai numa coluna só.
@@ -1057,6 +1145,14 @@ df['valor'].sort_values()                     # numa Series: igual, sem nome de 
 
 
 # ===== 3.2-ausentes-e-duplicados =====
+
+---
+sprint: 3
+sprint_title: Manipulação de dados com pandas
+cap: "3.2"
+title: Valores ausentes e duplicados
+fontes: ["32 Valores ausentes e duplicados"]
+---
 
 ## NaN × None
 
@@ -1199,6 +1295,14 @@ df.drop_duplicates(subset='col_1')      # mantém a primeira ocorrência de cada
 
 # ===== 3.3-filtragem =====
 
+---
+sprint: 3
+sprint_title: Manipulação de dados com pandas
+cap: "3.3"
+title: Filtragem de dados
+fontes: ["33 filtragem de dados", "Mapa mental Caps 1-3"]
+---
+
 ## Índices
 
 Todo DataFrame e toda Series têm um índice. O padrão é um `RangeIndex(start=0, stop=n, step=1)`: começa em 0, para antes de `n`, anda de 1 em 1. Você pode trocar:
@@ -1333,6 +1437,14 @@ df['publisher'] = df['publisher'].where(~df['publisher'].isin(rare), 'other')
 
 # ===== 3.4-visualizacao =====
 
+---
+sprint: 3
+sprint_title: Manipulação de dados com pandas
+cap: "3.4"
+title: Visualização de dados
+fontes: ["34 Visualização de dados"]
+---
+
 ## Para que serve
 
 Gráfico tem dois usos: **analisar** (enxergar padrões que a tabela esconde) e **comunicar** (mostrar a conclusão para outra pessoa).
@@ -1463,6 +1575,14 @@ pd.plotting.scatter_matrix(df, figsize=(9, 9))   # dispersão de todos os pares
 
 # ===== 3.5-tipos-de-dados =====
 
+---
+sprint: 3
+sprint_title: Manipulação de dados com pandas
+cap: "3.5"
+title: Tipos de dados no pandas
+fontes: ["35 Tipos de dados"]
+---
+
 ## Não confie no tipo que o pandas escolheu
 
 Ao ler um arquivo, o pandas adivinha o tipo de cada coluna. Uma coluna de números com um único `'?'` no meio vira `object` (texto) inteira. Por isso, `df.info()` antes de qualquer conta.
@@ -1543,6 +1663,14 @@ df['timestamp'].dt.tz_localize('America/Toronto')  # coluna inteira usa .dt
 
 
 # ===== 3.6-engenharia-de-caracteristicas =====
+
+---
+sprint: 3
+sprint_title: Manipulação de dados com pandas
+cap: "3.6"
+title: Engenharia de características
+fontes: ["36 Engenharia de características"]
+---
 
 ## O que é
 
@@ -1631,6 +1759,14 @@ df['game_category'] = df.apply(era_sales_group, axis=1)
 
 # ===== 3.7-transformacoes =====
 
+---
+sprint: 3
+sprint_title: Manipulação de dados com pandas
+cap: "3.7"
+title: Transformações de dados
+fontes: ["37 Transformações de dados"]
+---
+
 ## groupby por várias colunas
 
 ```python
@@ -1707,6 +1843,14 @@ df_1.merge(df_2, on='author', how='inner')
 
 
 # ===== 4.1-estatistica-descritiva =====
+
+---
+sprint: 4
+sprint_title: Estatística
+cap: "4.1"
+title: Estatística descritiva
+fontes: ["41 Estatística Descritiva"]
+---
 
 ## Tipos de variável
 
@@ -1860,6 +2004,14 @@ Dá para saber sem gráfico: compare média e mediana.
 
 
 # ===== 4.2-probabilidade =====
+
+---
+sprint: 4
+sprint_title: Estatística
+cap: "4.2"
+title: Teoria da probabilidade
+fontes: ["42 Teoria da probabilidade"]
+---
 
 ## Conceitos básicos
 
@@ -2043,6 +2195,14 @@ O teorema central do limite (TCL) explica por que a normal aparece tanto: somar 
 
 # ===== 4.3-teste-de-hipoteses =====
 
+---
+sprint: 4
+sprint_title: Estatística
+cap: "4.3"
+title: Teste de hipóteses
+fontes: ["43 Teste de hipóteses"]
+---
+
 ## População e amostra
 
 - **População estatística:** o conjunto completo (todos os clientes).
@@ -2175,6 +2335,14 @@ if (results.pvalue / 2 < alpha) and (before.mean() < after.mean()):
 
 
 # ===== 5.1-linha-de-comando =====
+
+---
+sprint: 5
+sprint_title: Ferramentas do desenvolvedor
+cap: "5.1"
+title: Linha de comando (CLI)
+fontes: ["51 Introdução à linha de comando (CLI)"]
+---
 
 ## O que é e como abrir
 
@@ -2332,6 +2500,14 @@ os.environ.get("MY_V")     # None se não existir
 
 # ===== 5.2-ambiente-e-ide =====
 
+---
+sprint: 5
+sprint_title: Ferramentas do desenvolvedor
+cap: "5.2"
+title: Ambiente de programação e IDE
+fontes: ["52 Ambiente de programação", "55 Ambiente de programação individual (IDE)"]
+---
+
 ## Ambiente virtual
 
 Cada projeto precisa de versões específicas de bibliotecas. Um **ambiente virtual** é uma instalação isolada do Python com só os pacotes daquele projeto. Assim, atualizar o pandas num projeto não quebra outro.
@@ -2370,6 +2546,14 @@ IDE (*integrated development environment*) junta editor de código, terminal, de
 
 
 # ===== 5.4-python-intermediario =====
+
+---
+sprint: 5
+sprint_title: Ferramentas do desenvolvedor
+cap: "5.4"
+title: Python intermediário
+fontes: ["54 Python intermediário"]
+---
 
 ## Scripts com argumentos (argparse)
 
@@ -2608,6 +2792,14 @@ def test_get_age_group():
 
 # ===== 6.1-documentacao-e-erros =====
 
+---
+sprint: 6
+sprint_title: Python em mais detalhes
+cap: "6.1"
+title: Documentação e mensagens de erro
+fontes: ["61 Uso da documentação"]
+---
+
 ## Lendo a documentação
 
 Quando não lembrar como um método funciona, a documentação oficial tem a assinatura (os parâmetros e seus valores padrão), a explicação e exemplos.
@@ -2643,6 +2835,14 @@ O traceback mostra o caminho até o erro. Leia **de baixo para cima**: a última
 
 
 # ===== 6.2-python-em-mais-detalhes =====
+
+---
+sprint: 6
+sprint_title: Python em mais detalhes
+cap: "6.2"
+title: Dicionários, funções e Series a fundo
+fontes: ["62 Python em mais detalhes"]
+---
 
 Revisão aprofundada de três temas do Sprint 2. A base está em [2.2 Dicionários](#c2-2), [2.3 Funções](#c2-3) e [2.4 pandas](#c2-4).
 
@@ -2766,6 +2966,14 @@ df['total_play'].mean(), df_drop_skip['total_play'].mean()       # 99.7 → 206.
 
 
 # ===== 7.1-dados-da-web =====
+
+---
+sprint: 7
+sprint_title: SQL e dados externos
+cap: "7.1"
+title: Extraindo dados da web
+fontes: ["71 Extraindo dados de recursos online"]
+---
 
 ## Web scraping
 
@@ -2914,6 +3122,14 @@ pd.DataFrame(dados)               # lista de dicionários → DataFrame
 
 # ===== 7.2-sql-basico =====
 
+---
+sprint: 7
+sprint_title: SQL e dados externos
+cap: "7.2"
+title: SQL básico, filtros e agregações
+fontes: ["72 SQL como ferramenta de dados"]
+---
+
 ## Banco de dados relacional
 
 O banco é um conjunto de tabelas.
@@ -3016,6 +3232,14 @@ A conversão vale só para aquela consulta; a tabela não muda. Funciona no `SEL
 
 
 # ===== 7.3-sql-avancado =====
+
+---
+sprint: 7
+sprint_title: SQL e dados externos
+cap: "7.3"
+title: Agrupamento, datas, subconsultas e janelas
+fontes: ["73 Funcionalidades avançadas para SQL", "72 SQL como ferramenta de dados"]
+---
 
 ## GROUP BY
 
@@ -3218,6 +3442,14 @@ receita - LAG(receita) OVER (ORDER BY mes) AS diferenca   -- variação mês a m
 
 
 # ===== 7.4-relacionamento-entre-tabelas =====
+
+---
+sprint: 7
+sprint_title: SQL e dados externos
+cap: "7.4"
+title: Relacionamento entre tabelas e JOINs
+fontes: ["74 Relacionamento entre tabelas", "72 SQL como ferramenta de dados"]
+---
 
 ## O banco da loja
 
@@ -3433,6 +3665,14 @@ Procura um pedaço de texto (o Ctrl + F do SQL):
 
 # ===== 7.5-soft-skills =====
 
+---
+sprint: 7
+sprint_title: SQL e dados externos
+cap: "7.5"
+title: O analista detetive (soft skills)
+fontes: ["75 Soft Skills"]
+---
+
 ## Ferramenta não é o objetivo
 
 O time não precisa dos dados: precisa do insight que sai deles. SQL, Python e gráficos são a lupa; o objetivo é resolver o problema do negócio.
@@ -3497,6 +3737,14 @@ Pagamentos caíram → newsletters não convertem → quem lê no celular abando
 
 
 # ===== 7.6-manual-sql =====
+
+---
+sprint: 7
+sprint_title: SQL e dados externos
+cap: "7.6"
+title: Manual do analista SQL
+fontes: ["76 Mapa de análises SQL"]
+---
 
 Toda análise passa pelas mesmas 6 fases. Pular uma delas causa a maioria dos números errados. O caminho não é reto: na fase 4 ou 5 você pode achar um problema novo e voltar para a 2.
 
@@ -3693,6 +3941,14 @@ df = pd.read_sql(query, engine)
 
 
 # ===== 8.1-metricas-e-funis =====
+
+---
+sprint: 8
+sprint_title: Métricas de negócio
+cap: "8.1"
+title: Rentabilidade, conversão e funis
+fontes: ["81 Métricas e Funis"]
+---
 
 ## A escada do lucro
 
@@ -3912,6 +4168,14 @@ Conversão final: 8,9% no simples, 5,8% com sequência. Os "fora da ordem" entra
 
 
 # ===== 8.2-analise-de-coortes =====
+
+---
+sprint: 8
+sprint_title: Métricas de negócio
+cap: "8.2"
+title: Análise de coortes
+fontes: ["82 Análise de Coortes"]
+---
 
 ## O que é uma coorte
 
@@ -4156,6 +4420,14 @@ Para comparar, uma função calcula a retenção média por semana de vida e rod
 
 # ===== 8.3-unit-economics =====
 
+---
+sprint: 8
+sprint_title: Métricas de negócio
+cap: "8.3"
+title: Economia unitária, LTV e CAC
+fontes: ["83 Unit Economics"]
+---
+
 ## O negócio em uma venda
 
 Em vez de olhar o mês inteiro, a economia unitária olha **uma unidade vendida**: quanto ela traz, quanto custa, quanto sobra. Responde: quantas unidades preciso vender para dar lucro?
@@ -4324,6 +4596,14 @@ output.cumsum(axis=1).mean(axis=0)      # média entre as coortes: a coorte "tí
 
 # ===== 8.4-metricas-de-usuario =====
 
+---
+sprint: 8
+sprint_title: Métricas de negócio
+cap: "8.4"
+title: Métricas de usuário, frameworks e anomalias
+fontes: ["84 Métricas de Usuário"]
+---
+
 ## DAU, WAU e MAU
 
 Quantas pessoas **diferentes** usaram o produto num período. Medem o tamanho do público ativo, não quanto ele paga.
@@ -4485,6 +4765,14 @@ Em 500 linhas: 109,7 KB → 16,2 KB. `category` não compensa quando quase todo 
 
 # ===== 9.1-hipoteses-em-negocios =====
 
+---
+sprint: 9
+sprint_title: Decisões de negócio
+cap: "9.1"
+title: Métricas-chave e hipóteses em negócios
+fontes: ["91 Intro Testes de Hip em Negócios"]
+---
+
 ## Qual métrica importa para a empresa?
 
 Toda empresa quer receita e lucro, mas ninguém melhora todas as métricas ao mesmo tempo, e às vezes uma atrapalha a outra. O analista primeiro descobre **o objetivo da empresa agora**.
@@ -4621,6 +4909,14 @@ Uma boa hipótese é lógica, testável, não contradiz fatos conhecidos, útil,
 
 
 # ===== 9.2-metodo-experimental =====
+
+---
+sprint: 9
+sprint_title: Decisões de negócio
+cap: "9.2"
+title: Escolhendo o método experimental
+fontes: ["92 Escolhendo um método experimental"]
+---
 
 Com a lista de hipóteses pronta (capítulo [9.1](#c9-1)), o próximo passo é decidir **como testar cada uma**. Cada tipo de método responde a um tipo de pergunta, e usar o errado dá uma resposta que não serve.
 
