@@ -19,6 +19,10 @@ O analista pega dados brutos e transforma em algo que outra pessoa entende e usa
 2. **Coletar dados relevantes.** Achar as fontes e padronizar tudo para dar para analisar junto.
 3. **Analisar.** Aplicar os métodos que respondem à pergunta do cliente.
 
+```desenho caminho-analista
+Da pilha de notas fiscais até a decisão: o dono da loja não quer a planilha, quer saber em que dia reforçar a equipe.
+```
+
 ```fluxo
 Coleta de requisitos → Combinação de dados → Preparação dos dados → Análise
 ```
@@ -35,7 +39,16 @@ Coleta de requisitos → Combinação de dados → Preparação dos dados → An
 > - **Modo comando** (barra azul ao lado): você mexe na célula como um todo. Copia, apaga, move, executa.
 > - **Modo edição** (barra verde): você está escrevendo dentro da célula.
 >
-> Cada célula executada ganha um número na ordem em que rodou: `In [1]`, `In [2]`... Se o número pular ou estiver fora de ordem, você rodou células em outra sequência, e isso pode mudar o resultado.
+> `Esc` leva ao modo comando e `Enter` volta para a edição. As cores são do Jupyter clássico; no JupyterLab e no VS Code elas mudam.
+
+Cada célula executada ganha um número na ordem em que rodou: `In [1]`, `In [2]`... Se o número pular ou estiver fora de ordem, você rodou células em outra sequência, e isso pode mudar o resultado.
+
+> [!teste] Teste rápido
+> 1. O dono de uma loja pede "um relatório de vendas". Qual é o primeiro passo?
+>
+> 2. Suas células mostram `In [3]`, `In [1]`, `In [2]`, de cima para baixo. O que aconteceu?
+>
+> *Respostas: 1) Entender o pedido: o que ele quer decidir com o relatório? Só depois vem a busca dos dados. 2) A célula de cima rodou por último. Para conferir se tudo funciona na ordem, reinicie e rode todas (Restart & Run All).*
 
 
 # ===== 1.2-variaveis-tipos-aritmetica =====
@@ -123,9 +136,8 @@ zipcode = str(90210)                  # <class 'str'>
 float('Olá, mundo!')                  # ValueError: só converte texto que parece número
 ```
 
-> [!corrigido]
-> No caderno ficou: "converter inteiro em float com `int()` e o contrário com `float()`".
-> O certo: `int()` converte **para** inteiro e `float()` **para** decimal.
+> [!erro] Erro comum: trocar int() e float()
+> O nome da função diz **para onde** o valor vai: `int()` converte para inteiro e `float()` converte para decimal. `int(3.9)` dá `3`; `float(3)` dá `3.0`.
 
 ## Operações aritméticas
 
@@ -142,9 +154,12 @@ float('Olá, mundo!')                  # ValueError: só converte texto que pare
 > **P**arênteses → **E**xpoentes (`**`) → **M**ultiplicação e **D**ivisão (incluindo `//` e `%`) → **A**dição e **S**ubtração.
 > Operações do mesmo nível vão da esquerda para a direita.
 
-> [!corrigido] Opa, corrigindo!
-> No caderno ficou: "PEMDAS: potência = `%`".
-> O certo: o E é de **Expoentes** (`**`). O `%` é módulo e fica no nível da multiplicação e da divisão.
+> [!erro] Erro comum: achar que % é potência
+> O E de PEMDAS é de **expoentes**, e em Python o expoente é `**`. O `%` é o módulo (o resto) e fica no nível da multiplicação e da divisão.
+
+```desenho modulo-ovos
+14 ovos em caixas de 3: o // conta as caixas cheias (4) e o % conta os ovos que sobraram (2).
+```
 
 > [!dica] Lendo o módulo
 > `14 % 3`: o maior múltiplo de 3 que cabe em 14 é 12 (3 × 4). Sobra 14 − 12 = **2**.
@@ -174,10 +189,20 @@ Faz o código seguir em frente quando algo dá erro, em vez de parar tudo.
 ```python
 try:
     print(777 / 0)                  # tenta isso
-except:
-    print('Não é possível dividir por zero!')   # se der erro, faz isso
+except ZeroDivisionError:
+    print('Não é possível dividir por zero!')   # se der ESSE erro, faz isso
 print('Seguimos adiante!')
 ```
+
+> [!erro] Erro comum: except sem dizer qual erro
+> Escreva o nome do erro que você espera. Um `except:` sozinho pega **qualquer** erro, até um nome de variável digitado errado, e mostra a mensagem de divisão por zero. Você procura o problema no lugar errado.
+
+> [!teste] Teste rápido
+> 1. Você tem 50 fotos e cada página do álbum leva 8. Quantas páginas enchem, e quantas fotos sobram?
+>
+> 2. O que `'10' + '5'` mostra? E `int('10') + int('5')`?
+>
+> *Respostas: 1) `50 // 8` dá 6 páginas cheias e `50 % 8` dá 2 fotos sobrando. 2) `'105'`, porque texto com texto só gruda. Convertendo antes, dá `15`.*
 
 
 # ===== 1.3-strings =====
@@ -230,16 +255,18 @@ cada caractere tem um número, do 0 para a frente e do -1 para trás
 
 - `word[9]` → `'A'`
 - `word[-12]` → `'L'`
-- `word[6]` é o **7º** caractere, porque a contagem começa em 0.
 - O último caractere é `word[-1]` ou `word[len(word) - 1]`. O primeiro é `word[0]` ou `word[-len(word)]`.
 
-> [!corrigido]
-> No caderno ficou: "`word[6]` obtém a 6ª letra".
-> O certo: é a **7ª** letra, porque a contagem começa no 0.
+> [!erro] Erro comum: contar a partir do 1
+> `word[6]` é a **7ª** letra. Para pegar a 6ª, use `word[5]`: a posição é sempre um número a menos.
 
 ## Fatias (slices)
 
 `texto[início:fim]` pega do índice `início` até o `fim`, **sem incluir o fim**.
+
+```desenho fatia-tesoura
+A tesoura corta antes do 4 e antes do 9. Por isso a vírgula, que está na posição 9, fica de fora.
+```
 
 ```python
 city = 'São Paulo, Brasil'
@@ -285,6 +312,13 @@ print(name + ' tem ' + str(age) + ' anos')
 
 > [!dica] Métodos não alteram a string original
 > `message.upper()` devolve uma string nova. Para guardar, atribua: `message = message.upper()`.
+
+> [!teste] Teste rápido
+> 1. Em `'2024-03-15'`, qual fatia pega o mês?
+>
+> 2. Depois de `nome = ' Ana '` e `nome.strip()`, quanto vale `len(nome)`?
+>
+> *Respostas: 1) `[5:7]`, que traz `'03'`: as posições 5 e 6. 2) Continua 5. O `strip` devolveu uma string nova que ninguém guardou. O certo é `nome = nome.strip()`, e aí dá 3.*
 
 
 # ===== 1.4-listas =====
@@ -335,8 +369,26 @@ print(popped_value)   # Matrix 2
 print(movies)         # ['Matrix', 'Matrix 3']
 ```
 
+```desenho append-extend
+append guarda a sacola fechada: a lista fica com 2 itens. extend tira as compras da sacola: a lista fica com 3.
+```
+
 > [!erro] append com lista cria sublista
 > `lista.append(['a', 'b'])` adiciona **uma** sublista. Para adicionar `'a'` e `'b'` como itens soltos, use `extend`.
+
+```lado prefira
+extend :: vários append
+movies = ['Matrix']
+movies.extend(['Matrix 2', 'Matrix 3'])
+print(movies)
+---
+movies = ['Matrix']
+movies.append('Matrix 2')
+movies.append('Matrix 3')
+print(movies)
+===
+**Por quê:** uma linha só, e os itens novos podem vir de uma lista pronta. Para colocar **um** item, o `append` é o certo.
+```
 
 ## Ordenando
 
@@ -346,22 +398,36 @@ print(movies)         # ['Matrix', 'Matrix 3']
 | Altera a original? | Sim | Não, devolve uma lista nova |
 | Retorno | `None` | A lista ordenada |
 
+```desenho sort-sorted
+sort arruma a própria estante. sorted deixa a estante como está e monta outra, já arrumada.
+```
+
 Os dois aceitam `reverse=True` para ordem decrescente.
 
 > [!erro] Armadilha clássica
 > `nova = years.sort()` deixa `nova` valendo `None`. Use `nova = sorted(years)`.
 
-> [!ver] Mais à frente: e numa tabela do pandas?
-> Para ordenar uma tabela ou uma coluna do pandas, o método é o **`sort_values`**, que funciona parecido com o `sorted`: devolve uma tabela nova. Veja no capítulo [3.1 Leitura e visão geral](#c3-1), na seção "Ordenando a tabela".
+> [!dica] E numa tabela do pandas?
+> Lá o método se chama **`sort_values`**: `df.sort_values('year')` ordena a tabela pela coluna `year`. Ele age como o `sorted`: devolve uma tabela nova e não mexe na original. Os detalhes estão no [3.1](#c3-1).
 
 Strings são ordenadas pela tabela de caracteres: espaço e a maior parte da pontuação, depois números, depois maiúsculas (A→Z), depois minúsculas (a→z). Por isso `'banana'` vem depois de `'Zebra'`.
 
 ## Listas aninhadas (tabelas) :buraco:
 
-Uma lista de listas funciona como tabela: cada sublista é uma linha.
+Uma lista de listas funciona como tabela: cada sublista é uma linha. Esta tabela volta nos próximos capítulos:
 
 ```python
-movies_info[0]       # primeira linha inteira
+#    coluna 0                      coluna 1        coluna 2
+movies_info = [
+    ['The Shawshank Redemption',   'USA',          1994],    # linha 0
+    ['The Return of the King',     'New Zealand',  2003],    # linha 1
+    ['The Godfather',              'USA',          1972],    # linha 2
+    ['Good Will Hunting',          'USA',          1997],    # linha 3
+]
+```
+
+```python
+movies_info[0]       # primeira linha: ['The Shawshank Redemption', 'USA', 1994]
 movies_info[0][2]    # linha 0, coluna 2  → 1994
 movies_info[-1][0]   # última linha, coluna 0 → 'Good Will Hunting'
 ```
@@ -388,6 +454,13 @@ sum(movies_duration)   # 1595
 max(movies_duration)   # 201
 min(movies_duration)   # 126
 ```
+
+> [!teste] Teste rápido
+> 1. Em `movies_info`, como pegar o país do segundo filme?
+>
+> 2. `notas = [7, 9]` e depois `notas.append([8, 10])`. Quanto vale `len(notas)`?
+>
+> *Respostas: 1) `movies_info[1][1]`: linha 1, coluna 1, que dá `'New Zealand'`. 2) 3. O `append` colocou a lista inteira como um item só; com `extend` daria 4.*
 
 
 # ===== 1.5-ciclos =====
@@ -433,6 +506,17 @@ for item in ['calça', 'rua']:
     print(item + ' azul')    # calça azul, rua azul
 ```
 
+```lado prefira
+direto no item :: pelo índice
+for value in film_genres:
+    print(value)
+---
+for i in range(len(film_genres)):
+    print(film_genres[i])
+===
+**Por quê:** sem índice, não tem como errar a posição. O `range(len(...))` gera os números 0, 1, 2, 3, 4; use só quando você precisa saber a **posição** do item.
+```
+
 Quando já existe uma função pronta para a conta, o `for` é trabalho a mais:
 
 ```lado prefira
@@ -450,16 +534,19 @@ for p in precos:
 
 ## for em tabela (lista aninhada)
 
-Cada volta do ciclo recebe uma linha inteira. Escolha a coluna pelo índice:
+Cada volta do ciclo recebe uma **linha** inteira da tabela de filmes do [1.4](#c1-4) (título, país, ano). Escolha a coluna pelo índice:
 
 ```python
 for row in movies_info:
-    print(row[0])      # imprime só os títulos
+    print(row[0])      # só os títulos
+# The Shawshank Redemption
+# The Return of the King
+# The Godfather
+# Good Will Hunting
 ```
 
-> [!corrigido]
-> No caderno ficou: "`variável[][]`: primeiro coluna, depois linha".
-> O certo: primeiro a **linha**, depois a **coluna**.
+> [!erro] Erro comum: inverter linha e coluna
+> Em `tabela[linha][coluna]`, a **linha** vem primeiro. Dentro do `for` a linha já está na mão (`row`), então só falta dizer a coluna: `row[0]`.
 
 ## while :relogio:
 
@@ -485,7 +572,7 @@ while total_weight < capacity:
 print(f'Elevador lotado. {num_people} pessoas já estão no elevador')
 ```
 
-A condição é checada **antes** de cada volta. Quando `total_weight` passa de 400, o ciclo para e o código segue para a linha de baixo.
+A condição é checada **antes** de cada volta. Quando `total_weight` chega a 400 ou passa, o ciclo para e o código segue para a linha de baixo.
 
 ## for × while
 
@@ -503,6 +590,13 @@ A condição é checada **antes** de cada volta. Quando `total_weight` passa de 
 >     sales += 1      # sales só cresce, nunca fica ≤ 100
 > ```
 > Sempre confira: alguma coisa dentro do ciclo leva a condição a ficar falsa?
+
+> [!teste] Teste rápido
+> 1. O elevador está com 390 kg (limite 400) e a próxima pessoa pesa 80. Ela entra?
+>
+> 2. Você quer somar as vendas de uma lista com 30 valores. `for`, `while` ou nenhum dos dois?
+>
+> *Respostas: 1) Entra, e a carga vai a 470. O `while` só confere antes da volta, e 390 ainda é menor que 400. 2) Nenhum: `sum(vendas)` resolve.*
 
 
 # ===== 1.6-condicionais =====
@@ -529,7 +623,7 @@ Uma expressão lógica dá `True` ou `False`. É ela que decide qual caminho o c
 | `or` | Pelo menos uma é verdadeira | `5 > 2 or 3 > 5` → `True` |
 | `not` | Inverte o resultado | `not (5 > 2)` → `False` |
 
-> [!erro] `=` não é `==`
+> [!erro] = não é ==
 > `=` guarda um valor numa variável. `==` pergunta se dois valores são iguais.
 
 ## Funções predicado (strings)
@@ -543,7 +637,7 @@ Devolvem `True` ou `False`:
 ## if / elif / else :bifurca:
 
 ```python
-weather = 'chuva'
+weather = 'sol'
 
 if weather == 'chuva':
     item = 'guarda-chuva'
@@ -553,6 +647,10 @@ elif weather == 'neve':
     item = 'gorro e cachecol'
 else:
     item = 'nada'
+```
+
+```desenho if-estrada
+O carro entra na primeira saída que serve. O else é o fim da estrada, para quem não entrou em nenhuma.
 ```
 
 - `if` testa a primeira condição.
@@ -568,13 +666,29 @@ if 'ogres' in quote:
     print('Onde há progresso, há ogres!')
 ```
 
-`in` também funciona com listas: `'drama' in genres`.
+`in` também funciona com listas, e evita repetir a mesma comparação:
+
+```lado prefira
+in com lista :: vários == com or
+if genre in ['drama', 'crime', 'terror']:
+    print('filme pesado')
+---
+if (genre == 'drama' or genre == 'crime'
+        or genre == 'terror'):
+    print('filme pesado')
+===
+**Por quê:** para incluir mais um gênero, basta um item na lista. É a mesma ideia do `isin()` do pandas.
+```
+
+> [!erro] Erro comum: or pela metade
+> `if genre == 'drama' or 'crime':` é **sempre** verdadeiro. O Python lê duas perguntas: "genre é drama?" e "'crime' é verdadeiro?". Um texto que não está vazio conta como `True`.
 
 ## if dentro de for
 
 Classificar cada item de uma lista:
 
 ```python
+years = [1994, 2003, 1972]
 for year in years:
     if 1990 <= year <= 1999:
         print('anos 90')
@@ -582,6 +696,7 @@ for year in years:
         print('anos 2000')
     else:
         print('Ano não definido')
+# anos 90, anos 2000, Ano não definido
 ```
 
 ```lado prefira
@@ -598,19 +713,29 @@ if year >= 1990 and year <= 1999:
 **Corrigir um valor numa tabela:**
 
 ```python
+movies = [["Schindler's List", 1939], ['Pulp Fiction', 1994]]
 for movie in movies:
     if movie[0] == "Schindler's List":   # achou a linha
         movie[1] = 1993                  # corrige outra coluna da mesma linha
+print(movies)    # [["Schindler's List", 1993], ['Pulp Fiction', 1994]]
 ```
 
-**Filtrar uma tabela:** crie uma lista vazia antes do ciclo para guardar o resultado.
+**Filtrar uma tabela:** crie uma lista vazia antes do ciclo (a `movies_info` é a tabela do [1.4](#c1-4)).
 
 ```python
 movies_filtered = []
 for movie in movies_info:
     if movie[2] > 1990 and movie[1] == 'USA':
         movies_filtered.append(movie)
+# [['The Shawshank Redemption', 'USA', 1994], ['Good Will Hunting', 'USA', 1997]]
 ```
+
+> [!teste] Teste rápido
+> 1. `nota = 9`. O código testa `if nota >= 5: 'passou'` e depois `elif nota >= 9: 'excelente'`. O que sai?
+>
+> 2. Por que a lista vazia do filtro fica **antes** do `for`?
+>
+> *Respostas: 1) Sai 'passou': a primeira condição já serve, e o resto é ignorado. Ponha a condição mais exigente primeiro. 2) Dentro do `for` ela seria zerada a cada volta, e no fim sobraria no máximo um filme.*
 
 
 # ===== 2.2-dicionarios =====
@@ -762,7 +887,7 @@ O filtro de tabela do Sprint 1 vira uma função reaproveitável:
 def filter_by_timing(data, target_duration):
     filtered_result = []
     for row in data:
-        if row[4] > target_duration:
+        if row[4] > target_duration:     # aqui a tabela tem mais colunas: a 4 é a duração
             filtered_result.append(row)
     return filtered_result
 

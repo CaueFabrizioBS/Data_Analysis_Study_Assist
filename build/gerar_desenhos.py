@@ -737,6 +737,100 @@ s += cel(302, 94, 140, "The Godfather", "#f0fdf4") + cel(442, 94, 64, "1972", "#
 s += t(404, 36, "chave = coluna", P, 14, "middle") + t(404, 140, "dicionário = linha", K, 14, "middle")
 files["dicts-tabela"] = svg("0 0 520 160", 480, s)
 
+# ---------- 45. o caminho do analista (1.1)
+def ret(x, y, w, h, c=K, f="#fff", rx=4, sw=2.5, extra=""):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{f}" stroke="{c}" stroke-width="{sw}" {extra}/>'
+def traco(d, c=K, w=2.5, extra=""):
+    return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" {extra}/>'
+s = ""
+for a, x, y in ((-16, 22, 58), (12, 50, 50), (-4, 36, 66)):
+    s += f'<g transform="rotate({a} {x + 20} {y + 28})">' + ret(x, y, 42, 56, Y, "#fffbea") + traco(f"M{x + 8} {y + 14} h26 M{x + 8} {y + 25} h18 M{x + 8} {y + 36} h26", K, 1.8) + "</g>"
+s += t(58, 152, "notas bagunçadas", K, 14, "middle") + flecha(112, 92, 146)
+for r in range(4):
+    for c in range(3):
+        s += ret(158 + c * 26, 58 + r * 17, 26, 17, B, "#dce7ff" if r == 0 else "#fff", 0, 1.8)
+s += t(197, 152, "tabela limpa", B, 14, "middle") + flecha(248, 92, 282)
+s += traco("M296 52 V126 H384", K)
+for i, (h, c) in enumerate(((26, "#cfd6e2"), (32, "#cfd6e2"), (64, G), (38, "#cfd6e2"))):
+    s += f'<rect x="{304 + i * 20}" y="{125 - h}" width="14" height="{h}" fill="{c}"/>'
+s += t(351, 54, "sáb", G, 13, "middle") + t(340, 152, "análise", G, 14, "middle") + flecha(396, 92, 428)
+s += f'<circle cx="466" cy="82" r="13" fill="#fff" stroke="{P}" stroke-width="2.5"/><circle cx="461" cy="80" r="1.8" fill="{K}"/><circle cx="471" cy="80" r="1.8" fill="{K}"/>' + traco("M461 87 q5 4 10 0", K, 1.8)
+s += traco("M446 128 v-12 q0 -18 20 -18 q20 0 20 18 v12", P)
+s += ret(402, 8, 116, 44, P, "#f7f0fb", 12, 2) + traco("M460 53 l4 9", P, 2) + t(460, 27, "mais gente", K, 14, "middle") + t(460, 44, "no sábado!", K, 14, "middle")
+s += t(466, 152, "decisão", P, 14, "middle")
+files["caminho-analista"] = svg("0 0 524 162", 490, s)
+
+# ---------- 46. módulo com ovos (1.2)
+def ovo(cx, cy, c="#b5651d", f="#fdebd3"):
+    return f'<path d="M{cx} {cy - 13} C{cx + 8} {cy - 13} {cx + 11} {cy} {cx + 10} {cy + 4} A10 9 0 0 1 {cx - 10} {cy + 4} C{cx - 11} {cy} {cx - 8} {cy - 13} {cx} {cy - 13} z" fill="{f}" stroke="{c}" stroke-width="2"/>'
+s = ""
+for i in range(4):
+    x = 10 + i * 92
+    s += "".join(ovo(x + 15 + j * 26, 46) for j in range(3))
+    s += f'<path d="M{x} 46 h82 l-5 24 h-72 z" fill="#dfe5ee" stroke="{K}" stroke-width="2.5" stroke-linejoin="round"/>' + t(x + 41, 64, i + 1, K, 14, "middle")
+s += ovo(418, 54, R, "#ffe3e0") + ovo(448, 54, R, "#ffe3e0")
+s += traco("M10 84 q0 10 12 10 h328 q12 0 12 -10", B) + t(186, 118, "14 // 3 = 4 caixas cheias", B, 17, "middle")
+s += traco("M402 84 q0 10 12 10 h38 q12 0 12 -10", R) + t(433, 118, "14 % 3 = 2 sobram", R, 17, "middle")
+files["modulo-ovos"] = svg("0 0 520 130", 480, s)
+
+# ---------- 47. fatia com tesoura (1.3)
+def tesoura(cx, y, c):
+    return (traco(f"M{cx - 7} {y} L{cx + 4} {y + 25} M{cx + 7} {y} L{cx - 4} {y + 25}", c, 2.5)
+            + f'<circle cx="{cx - 10}" cy="{y - 6}" r="6" fill="none" stroke="{c}" stroke-width="2.5"/><circle cx="{cx + 10}" cy="{y - 6}" r="6" fill="none" stroke="{c}" stroke-width="2.5"/>')
+s = ""
+pos = lambda i: 14 + i * 40 + (14 if i >= 4 else 0) + (14 if i >= 9 else 0)
+for i, ch in enumerate("São Paulo, B"):
+    dentro = 4 <= i < 9
+    s += ret(pos(i), 56, 36, 40, G if dentro else "#b8c0cd", "#f0fdf4" if dentro else "#fff", 7)
+    s += t(pos(i) + 18, 84, ch, K if dentro else "#9aa3b2", 22, "middle") + t(pos(i) + 18, 116, i, G if dentro else "#9aa3b2", 15, "middle")
+for i in (4, 9):
+    s += tesoura(pos(i) - 9, 18, R) + traco(f"M{pos(i) - 9} 50 V102", R, 2, 'stroke-dasharray="4 5"')
+s += traco(f"M{pos(4)} 126 q0 10 12 10 h{pos(8) + 36 - pos(4) - 24} q12 0 12 -10", G) + t((pos(4) + pos(8) + 36) / 2, 158, "city[4:9] → 'Paulo'", G, 18, "middle")
+files["fatia-tesoura"] = svg("0 0 524 168", 480, s)
+
+# ---------- 48. append x extend na geladeira (1.4)
+def geladeira(x, c):
+    return ret(x, 34, 120, 142, K, "#f4f8ff", 10, 3) + traco(f"M{x + 6} 80 h108 M{x + 6} 126 h108", "#9aa3b2", 2)
+def comida(x, y, nome, c=B, f="#eef4ff"):
+    return ret(x, y, 74, 26, c, f, 7, 2) + t(x + 37, y + 18, nome, K, 14, "middle")
+def sacola(x, y):
+    return (f'<path d="M{x} {y} h92 l-5 36 h-82 z" fill="#fdebd3" stroke="#b5651d" stroke-width="2.5" stroke-linejoin="round"/>' + traco(f"M{x + 30} {y} q16 -14 32 0", "#b5651d")
+            + t(x + 46, y + 23, "pão, ovo", K, 14, "middle"))
+s = geladeira(64, R) + comida(87, 49, "leite") + sacola(78, 88)
+s += t(124, 22, "append(['pão', 'ovo'])", R, 17, "middle") + t(124, 200, "len = 2", R, 17, "middle") + t(124, 220, "['leite', ['pão', 'ovo']]", K, 14, "middle")
+s += geladeira(334, G) + comida(357, 49, "leite") + comida(357, 95, "pão", G, "#f0fdf4") + comida(357, 141, "ovo", G, "#f0fdf4")
+s += t(394, 22, "extend(['pão', 'ovo'])", G, 17, "middle") + t(394, 200, "len = 3", G, 17, "middle") + t(394, 220, "['leite', 'pão', 'ovo']", K, 14, "middle")
+files["append-extend"] = svg("0 0 520 230", 450, s)
+
+# ---------- 49. sort x sorted na estante (1.4)
+def estante(x, y, ordem, apagada=False):
+    cor = {1: (B, "#dce7ff"), 2: (G, "#d9f5e0"), 3: (Y, "#fff3c4")}
+    o = ""
+    for i, n in enumerate(ordem):
+        h = 20 + n * 10
+        c, f = cor[n]
+        o += ret(x + 10 + i * 28, y - h, 24, h, c, f, 3, 2) + t(x + 22 + i * 28, y - 8, n, K, 15, "middle")
+    return o + traco(f"M{x} {y + 2} h104", "#b5651d", 5)
+s = t(50, 62, "years.sort()", R, 17, "middle") + estante(116, 76, (3, 1, 2)) + flecha(232, 52, 268, R) + estante(280, 76, (1, 2, 3))
+s += t(398, 48, "a mesma estante,", R, 14) + t(398, 66, "agora arrumada", R, 14)
+s += traco("M10 100 H510", "#cfd6e2", 1.5, 'stroke-dasharray="4 6"')
+s += t(50, 162, "sorted(years)", G, 17, "middle") + estante(116, 176, (3, 1, 2)) + t(250, 162, "+", G, 28, "middle") + estante(280, 176, (1, 2, 3))
+s += t(398, 148, "a original fica igual", G, 14) + t(398, 166, "e nasce outra", G, 14)
+files["sort-sorted"] = svg("0 0 526 188", 490, s)
+
+# ---------- 50. if / elif / else como estrada (1.6)
+s = f'<path d="M0 124 H512" stroke="#dfe5ee" stroke-width="34"/>'
+for x, cor in ((120, "#eceff4"), (262, "#bfe8c9"), (404, "#eceff4")):
+    s += f'<path d="M{x - 30} 124 Q{x + 14} 124 {x + 20} 72" fill="none" stroke="{cor}" stroke-width="26"/>'
+s += traco("M6 124 H512", "#fff", 2.5, 'stroke-dasharray="12 10"')
+for x, n, p, r, c in ((120, "if", "chuva?", "guarda-chuva", "#8b94a3"), (262, "elif", "sol?", "chapéu", G), (404, "elif", "neve?", "gorro", "#8b94a3")):
+    s += t(x + 22, 64, r, c, 15, "middle") + ret(x - 46, 152, 80, 40, c, "#fff", 8) + traco(f"M{x - 6} 151 v-8", c) + t(x - 6, 168, n, c, 14, "middle") + t(x - 6, 185, p, K, 14, "middle")
+s += t(506, 168, "else:", "#8b94a3", 14, "end") + t(506, 185, "nada", K, 14, "end")
+s += traco("M62 124 H232 Q272 122 281 84 M273 91 l9 -9 6 11", G, 3)
+s += f'<path d="M14 128 v-10 q0 -3 4 -3 l5 -10 h20 l6 10 q8 0 8 5 v8 z" fill="{B}" stroke="{K}" stroke-width="2" stroke-linejoin="round"/><circle cx="25" cy="129" r="5" fill="#fff" stroke="{K}" stroke-width="2"/><circle cx="46" cy="129" r="5" fill="#fff" stroke="{K}" stroke-width="2"/>'
+s += t(4, 92, "weather = 'sol'", B, 15) + t(282, 24, "item = 'chapéu'", G, 17, "middle") + traco("M282 30 v16", G, 2)
+files["if-estrada"] = svg("0 0 514 200", 480, s)
+
 for name, content in files.items():
     (OUT / f"{name}.svg").write_text(content, encoding="utf-8")
 print(", ".join(sorted(files)))

@@ -22,6 +22,7 @@ def dados():
     ad = pd.DataFrame({"device_type": ["desktop", "mobile", "desktop", "mobile", "desktop"], "time": [10, N, 20, 4, N]})
     celestial = pd.DataFrame([[1, 2, 3]], columns=["Celestial bodies ", "MIN", " Max Dist"])
     return dict(pd=pd, np=np, df=df, orders=orders, analytics_data=ad, celestial=celestial, name="Maggie", age=23,
+                film_genres=['scifi', 'drama', 'thriller', 'comedy', 'action'],
                 movies_duration=[142, 175], financial_info={'American Express': 93.23, 'Boeing': 178.44, 'Nike': 97.99},
                 comb=math.comb, factorial=math.factorial)
 
@@ -85,7 +86,8 @@ def main():
                 if a.startswith("SELECT"):
                     ok = igual(sql(a), sql(b))
                 else:
-                    extra = [{"year": y} for y in (1989, 1990, 1999, 2000)] if "year <=" in a else [{}]
+                    extra = [{"year": y} for y in (1989, 1990, 1999, 2000)] if "year <=" in a else [
+                        {"genre": g} for g in ("drama", "crime", "terror", "pop")] if "genre in [" in a else [{}]
                     ok = all(igual(py(a, e), py(b, e)) for e in extra)
             except Exception as e:
                 ok = f"erro: {e!r}"
