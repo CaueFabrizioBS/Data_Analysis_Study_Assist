@@ -618,6 +618,61 @@ s += t(438, 78, "deu 18 caras", R, 15, "middle") + t(438, 96, "quase impossível
 s += t(76, 112, "a outra ponta", R, 14, "middle") + t(76, 130, "também conta", R, 14, "middle")
 files["moeda-valor-p"] = svg("0 0 520 198", 490, s)
 
+def flecha(x1, y, x2, c=K):
+    return f'<path d="M{x1} {y} H{x2} M{x2 - 8} {y - 6} l8 6 -8 6" fill="none" stroke="{c}" stroke-width="2.5" stroke-linecap="round"/>'
+
+# ---------- 36. antecipada x defasada (9.1)
+nuvem_d = "q-24 0 -24 -20 q0 -18 20 -20 q6 -22 30 -20 q22 2 26 20 q24 0 24 20 q0 20 -24 20 z"
+s = f'<path d="M66 92 {nuvem_d}" fill="#dfe4ee" stroke="{K}" stroke-width="2.5"/>'
+s += t(92, 124, "nuvem escura", B, 16, "middle") + t(92, 146, "ANTECIPADA", B, 15, "middle") + t(92, 166, "dá tempo de agir", G, 14, "middle")
+s += flecha(158, 74, 194)
+s += f'<path d="M236 72 {nuvem_d}" fill="#dfe4ee" stroke="{K}" stroke-width="2"/>'
+for i in range(6):
+    s += f'<path d="M{226 + i * 14} 80 l-5 16" stroke="{B}" stroke-width="2.5" stroke-linecap="round"/>'
+s += t(262, 124, "chuva", K, 16, "middle") + t(262, 146, "o resultado", K, 14, "middle")
+s += flecha(326, 74, 362)
+s += f'<path d="M376 86 H504" stroke="{K}" stroke-width="2.5"/><ellipse cx="420" cy="88" rx="32" ry="7" fill="#cfe0ff" stroke="{B}" stroke-width="2"/><ellipse cx="476" cy="90" rx="18" ry="5" fill="#cfe0ff" stroke="{B}" stroke-width="2"/>'
+s += t(440, 124, "chão molhado", R, 16, "middle") + t(440, 146, "DEFASADA", R, 15, "middle") + t(440, 166, "só conta o que já foi", R, 14, "middle")
+files["chuva-antecipada"] = svg("0 0 520 178", 480, s)
+
+# ---------- 37. receita em pedaços (9.1)
+s = ""
+for i, (a, b, c, f) in enumerate([("2.000", "visitantes", B, "#eef4ff"), ("3%", "compram", P, "#f7f0fb"), ("R$ 50", "cada pedido", "#b98900", "#fffbea"), ("R$ 3.000", "receita", G, "#f0fdf4")]):
+    x = 10 + i * 132
+    s += f'<rect x="{x}" y="30" width="100" height="62" rx="10" fill="{f}" stroke="{c}" stroke-width="2.5"/>' + t(x + 50, 58, a, c, 20, "middle") + t(x + 50, 80, b, K, 14, "middle")
+    if i < 3:
+        s += t(x + 116, 68, "×" if i < 2 else "=", K, 22, "middle")
+s += f'<path d="M14 100 q0 12 12 12 h198 q12 0 12 -12" fill="none" stroke="{P}" stroke-width="2"/>' + t(125, 134, "2.000 × 3% = 60 pedidos", P, 15, "middle")
+s += t(394, 134, "60 × 50 = 3.000", G, 15, "middle")
+files["receita-brigadeiro"] = svg("0 0 520 146", 480, s)
+
+# ---------- 38. sorteio do teste A/B (9.2)
+def gente_mini(x, y, c):
+    return f'<circle cx="{x}" cy="{y}" r="6" fill="none" stroke="{c}" stroke-width="2"/><path d="M{x} {y + 6} v12 M{x - 7} {y + 11} h14 M{x} {y + 18} l-6 9 M{x} {y + 18} l6 9" stroke="{c}" stroke-width="2" stroke-linecap="round"/>'
+s = "".join(gente_mini(24 + (i % 3) * 26, 62 + (i // 3) * 42, [B, R, R, B, R, B][i]) for i in range(6))
+s += t(50, 166, "visitantes", K, 14, "middle") + flecha(100, 100, 132)
+s += f'<circle cx="164" cy="100" r="24" fill="#fffbea" stroke="{Y}" stroke-width="3"/>' + t(164, 106, "A/B", "#b98900", 16, "middle") + t(164, 146, "sorteio", "#b98900", 15, "middle")
+for y, c, g, rot, w, f in ((54, B, "A", "botão atual", 46, "#eef4ff"), (138, R, "B", "botão novo", 66, "#fef2f2")):
+    s += f'<path d="M188 {92 if g == "A" else 108} L226 {y}" stroke="{c}" stroke-width="2.5"/>'
+    s += f'<rect x="230" y="{y - 32}" width="178" height="66" rx="10" fill="{f}" stroke="{c}" stroke-width="2.5"/>' + t(242, y + 7, g, c, 22)
+    s += "".join(gente_mini(276 + i * 20, y - 12, c) for i in range(3))
+    s += f'<rect x="{364 - w / 2}" y="{y - 14}" width="{w}" height="18" rx="6" fill="{c}"/>' + t(364, y + 24, rot, c, 13, "middle")
+s += f'<path d="M424 22 q12 0 12 14 v46 q0 14 10 14 q-10 0 -10 14 v46 q0 14 -12 14" fill="none" stroke="{P}" stroke-width="2.5"/>'
+s += t(454, 82, "a Páscoa", P, 14) + t(454, 100, "pega os", P, 14) + t(454, 118, "dois igual", P, 14)
+files["ab-sorteio"] = svg("0 0 525 182", 480, s)
+
+# ---------- 39. diferença absoluta x relativa (9.2)
+s = ""
+for ox, tit, a, b, la, lb, ab, rel in ((20, "preço do brigadeiro", 5, 6, "R$ 5", "R$ 6", "+ R$ 1", "+ 20%"), (280, "conversão", 1.05, 1.25, "1,05%", "1,25%", "+ 0,20 p.p.", "+ 19%")):
+    e = 90 / b
+    s += t(ox + 110, 20, tit, K, 16, "middle") + f'<path d="M{ox} 150 H{ox + 126}" stroke="{K}" stroke-width="2.5"/>'
+    s += f'<rect x="{ox + 10}" y="{150 - a * e:.1f}" width="44" height="{a * e:.1f}" fill="#eef4ff" stroke="{B}" stroke-width="2.5"/>'
+    s += f'<rect x="{ox + 70}" y="{150 - a * e:.1f}" width="44" height="{a * e:.1f}" fill="#f0fdf4" stroke="{G}" stroke-width="2.5"/>'
+    s += f'<rect x="{ox + 70}" y="60" width="44" height="{(b - a) * e:.1f}" fill="{G}" stroke="{G}" stroke-width="2.5"/>'
+    s += t(ox + 32, 168, la, B, 15, "middle") + t(ox + 92, 168, lb, G, 15, "middle")
+    s += t(ox + 128, 64, "absoluta", P, 13) + t(ox + 128, 82, ab, P, 16) + t(ox + 128, 114, "relativa", R, 13) + t(ox + 128, 132, rel, R, 16)
+files["pp-relativo"] = svg("0 0 520 178", 480, s)
+
 for name, content in files.items():
     (OUT / f"{name}.svg").write_text(content, encoding="utf-8")
 print(", ".join(sorted(files)))

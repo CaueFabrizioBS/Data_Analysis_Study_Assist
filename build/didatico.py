@@ -12,6 +12,18 @@ No markdown dos capítulos:
     legenda opcional, escrita à mão embaixo do desenho
     ```
 
+    ```lado prefira          (ou: lado quando)
+    Título esquerdo :: Título direito
+    código da esquerda (no "prefira", o recomendado)
+    ---
+    código da direita
+    ===
+    Por quê, em uma frase (markdown)
+    ```
+
+Os dois lados têm que dar o MESMO resultado. Linha com mais de 44
+caracteres não cabe em meia página: o quadro empilha sozinho.
+
 Os desenhos ficam em build/desenhos/<nome>.svg.
 """
 from __future__ import annotations
@@ -115,6 +127,26 @@ def render_desenhos(body: str) -> str:
         return f'\n<figure class="desenho">{svg}{cap}</figure>\n'
 
     return re.sub(r"```desenho[ \t]+([\w-]+)\n(.*?)```", repl, body, flags=re.S)
+
+
+def render_lado(body: str, md) -> str:
+    """```lado prefira|quando -> dois códigos lado a lado, com o porquê embaixo."""
+    rotulos = {"prefira": ("Prefira", "Também funciona"), "quando": ("Use quando", "Use quando")}
+
+    def repl(m):
+        tipo, titulos, resto = m.group(1), m.group(2), m.group(3)
+        codigos, porque = resto.split("\n===\n")
+        lados = codigos.split("\n---\n")
+        assert len(lados) == 2, f"lado: faltou o --- em {titulos!r}"
+        pilha = " pilha" if max(len(l) for c in lados for l in c.split("\n")) > 44 else ""
+        cols = "".join(
+            f'<div class="col c{i}"><div class="lado-t"><b>{rotulos[tipo][i]}</b> {html.escape(t.strip())}</div>'
+            f"<pre><code>{html.escape(c.strip(chr(10)))}</code></pre></div>"
+            for i, (t, c) in enumerate(zip(titulos.split("::"), lados)))
+        return (f'\n<div class="lado {tipo}{pilha}">{cols}'
+                f'<div class="lado-p"><span class="igual">= mesmo resultado</span>{md(porque.strip())}</div></div>\n')
+
+    return re.sub(r"```lado (prefira|quando)\n(.*?)\n(.*?)\n```", repl, body, flags=re.S)
 
 
 def corrigido_html(title: str, inner_html: str) -> str:

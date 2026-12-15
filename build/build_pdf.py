@@ -86,7 +86,10 @@ def read_chapters():
 
 # ------------------------------------------------------- markdown -> html
 def md(text: str) -> str:
-    return no_hyphen_break(markdown.markdown(text, extensions=MD_EXT, output_format="html5"))
+    h = markdown.markdown(text, extensions=MD_EXT, output_format="html5")
+    # \\| dentro de tabela é só o escape do markdown: no PDF sai |
+    h = re.sub(r"<t[dh].*?</t[dh]>", lambda m: m.group(0).replace("\\|", "|"), h, flags=re.S)
+    return no_hyphen_break(h)
 
 
 def no_hyphen_break(h: str) -> str:
@@ -170,6 +173,7 @@ def formula_html(expr: str) -> str:
 
 def chapter_html(ch, toc):
     body = render_formula_blocks(render_fluxo(didatico.render_desenhos(didatico.render_mini(ch["body"]))))
+    body = didatico.render_lado(body, md)
     body = render_cards(body)
     h = md(body)
     sections = []

@@ -257,6 +257,15 @@ name, age, height = 'Maggie', 23, 157
 print(f'{name} tem {age} anos e {height} cm de altura')
 ```
 
+```lado prefira
+f-string :: somar pedaços com +
+print(f'{name} tem {age} anos')
+---
+print(name + ' tem ' + str(age) + ' anos')
+===
+**Por quê:** a f-string converte o número sozinha. No `+`, esquecer o `str()` ou um espaço quebra a frase.
+```
+
 **.format()**: chaves vazias preenchidas na ordem, ou chaves com nome:
 
 ```python
@@ -424,6 +433,21 @@ for item in ['calça', 'rua']:
     print(item + ' azul')    # calça azul, rua azul
 ```
 
+Quando já existe uma função pronta para a conta, o `for` é trabalho a mais:
+
+```lado prefira
+sum() :: somar dentro do for
+precos = [10, 20, 30]
+total = sum(precos)      # 60
+---
+precos = [10, 20, 30]
+total = 0
+for p in precos:
+    total += p           # 60
+===
+**Por quê:** uma linha, e não dá para esquecer de zerar o `total`. Vale também para `max()`, `min()` e `len()`. Use o `for` quando a conta tem uma regra sua, como somar só alguns.
+```
+
 ## for em tabela (lista aninhada)
 
 Cada volta do ciclo recebe uma linha inteira. Escolha a coluna pelo índice:
@@ -558,6 +582,17 @@ for year in years:
         print('anos 2000')
     else:
         print('Ano não definido')
+```
+
+```lado prefira
+comparação encadeada :: com and
+if 1990 <= year <= 1999:
+    print('anos 90')
+---
+if year >= 1990 and year <= 1999:
+    print('anos 90')
+===
+**Por quê:** lê como na matemática ("o ano está entre 1990 e 1999") e você escreve `year` uma vez só. No pandas isso não funciona: lá é `&` ou `.between()`.
 ```
 
 **Corrigir um valor numa tabela:**
@@ -876,6 +911,18 @@ df[df['user_id'] == '174C0ED6']['total play'].sum()  # 1003.63
 Filtrar linhas → Escolher a coluna → mean / count / sum
 ```
 
+Para **contar** quantas linhas passam na condição, dá para pular o filtro:
+
+```lado prefira
+somar os True :: filtrar e contar
+(df['total play'] > 180).sum()
+---
+(df[df['total play'] > 180]
+   ['total play'].count())
+===
+**Por quê:** `True` vale 1 e `False` vale 0, então a soma já é a contagem. Filtre quando você precisa das linhas, e não só de quantas são.
+```
+
 
 # ===== 2.5-pre-processamento =====
 
@@ -913,14 +960,25 @@ celestial = celestial.rename(columns=columns_new)        # devolve uma cópia
 celestial.rename(columns=columns_new, inplace=True)      # altera o próprio df
 ```
 
-Para muitas colunas, um `for` resolve:
+Para muitas colunas, limpe todos os nomes de uma vez:
 
-```python
+```lado prefira
+.str em todas :: um for
+celestial.columns = (
+    celestial.columns
+    .str.strip()
+    .str.lower()
+    .str.replace(' ', '_')
+)
+---
 new_col_names = []
 for old_name in celestial.columns:
-    name = old_name.strip().lower().replace(' ', '_')
+    name = old_name.strip().lower()
+    name = name.replace(' ', '_')
     new_col_names.append(name)
 celestial.columns = new_col_names
+===
+**Por quê:** o `.str` aplica o método em cada nome, sem lista auxiliar. Cada linha é um passo: tira espaço das pontas, deixa minúsculo, troca espaço por `_`. O `for` é o jeito que o curso ensina primeiro.
 ```
 
 ## Valores ausentes :buraco:
@@ -1240,9 +1298,17 @@ analytics_data['age'] = analytics_data['age'].fillna(age_avg)
 
 Se os grupos são diferentes, preencha **por grupo** (média do desktop para o desktop, do mobile para o mobile):
 
-```python
-desktop = analytics_data[analytics_data['device_type'] == 'desktop']
-desktop_avg = desktop['time'].mean()
+```lado prefira
+transform() :: um aparelho de cada vez
+media = analytics_data.groupby('device_type')['time'].transform('mean')
+analytics_data['time'] = analytics_data['time'].fillna(media)
+---
+for tipo in ['desktop', 'mobile']:
+    linhas = analytics_data['device_type'] == tipo
+    media = analytics_data.loc[linhas, 'time'].mean()
+    analytics_data.loc[linhas, 'time'] = analytics_data.loc[linhas, 'time'].fillna(media)
+===
+**Por quê:** o `transform('mean')` devolve, em cada linha, a média do grupo **daquela linha**. Aí o `fillna` só encaixa. No outro jeito, um tipo de aparelho esquecido na lista fica sem preencher.
 ```
 
 > [!regra] Boas práticas ao preencher
@@ -1354,11 +1420,27 @@ df.query("platform == 'Wii' and genre != 'Sports'")   # and / or / not funcionam
 
 ## isin(): está na lista?
 
-Mais limpo que encadear vários `==` com `|`.
+Quero só os jogos de consoles portáteis:
+
+```lado prefira
+isin() :: vários == com |
+handhelds = ['3DS', 'DS', 'GB',
+             'GBA', 'PSP']
+
+df[df['platform'].isin(handhelds)]
+---
+df[(df['platform'] == '3DS')
+   | (df['platform'] == 'DS')
+   | (df['platform'] == 'GB')
+   | (df['platform'] == 'GBA')
+   | (df['platform'] == 'PSP')]
+===
+**Por quê:** saiu um portátil novo? No `isin` você põe mais um item na lista. No outro jeito, escreve mais uma condição inteira e não pode errar os parênteses.
+```
+
+A mesma ideia no `query()`:
 
 ```python
-handhelds = ['3DS', 'DS', 'GB', 'GBA', 'PSP']
-df[df['platform'].isin(handhelds)]
 df.query("platform in @handhelds")        # @ chama uma variável de fora da string
 df.query("platform not in @handhelds")
 ```
@@ -1384,9 +1466,18 @@ df.query("a in @our_df.b1")           # uma coluna de outro DataFrame
 | `or` | `\|` |
 | `not` | `~` |
 
-```python
-df[(df['platform'] == 'Wii') & ~(df['genre'] == 'Sports')]
+```lado quando
+são várias condições :: a coluna tem espaço no nome
+df.query("platform == 'Wii' "
+         "and genre != 'Sports'")
+---
+df[(df['platform'] == 'Wii')
+   & (df['genre'] != 'Sports')]
+===
+**Como escolher:** o `query()` lê quase como uma frase e dispensa repetir `df`. Os colchetes funcionam com qualquer nome de coluna, como `df['total play']`, e deixam guardar cada condição numa variável.
+```
 
+```python
 # críticos OU usuários com nota alta, E gênero em uma lista
 df[((df['critic_score'] >= 90) | (df['user_score'] >= 9))
    & (df['genre'].isin(['Role-Playing', 'Strategy', 'Puzzle']))]
@@ -1417,6 +1508,21 @@ df['platform'] = df['platform'].where(~(df['platform'] == 'NES'), 'Nintendo Ente
 # agrupa editoras raras em 'other'
 rare = ['Red Flagship', 'Max Five', '989 Sports']
 df['publisher'] = df['publisher'].where(~df['publisher'].isin(rare), 'other')
+```
+
+```lado prefira
+.loc :: where()
+novo = 'Nintendo Entertainment System'
+
+df.loc[df['platform'] == 'NES',
+       'platform'] = novo
+---
+novo = 'Nintendo Entertainment System'
+
+df['platform'] = df['platform'].where(
+    df['platform'] != 'NES', novo)
+===
+**Por quê:** no `.loc` a condição diz **o que trocar**. No `where()` ela diz o que manter, ao contrário do que se pensa. Conheça os dois: o curso usa bastante o `where()`.
 ```
 
 > [!erro] str.replace troca pedaços
@@ -1753,6 +1859,24 @@ df['game_category'] = df.apply(era_sales_group, axis=1)
 > - `df.apply(f, axis=1)`: `f` recebe uma linha inteira de cada vez.
 > - `df.apply(f)` sem `axis` (ou `axis=0`) manda **colunas** para a função, que quase nunca é o que você quer.
 
+Se é só uma conta entre colunas, nem precisa de função:
+
+```lado prefira
+conta direta nas colunas :: apply com axis=1
+df['total_sales'] = (df['na_sales']
+                     + df['eu_sales']
+                     + df['jp_sales'])
+---
+def soma(row):
+    return (row['na_sales']
+            + row['eu_sales']
+            + row['jp_sales'])
+
+df['total_sales'] = df.apply(soma, axis=1)
+===
+**Por quê:** a conta direta é bem mais rápida em tabela grande, porque o `apply` chama a função uma vez por linha. Guarde o `apply` para regras com vários `if`, como a de cima.
+```
+
 > [!dica] Teste a função antes de aplicar
 > Monte linhas falsas com `pd.Series([1989, 0, 0, 0.6], index=cols)` e chame a função nelas. Se cada uma devolver o esperado, aplique no DataFrame.
 
@@ -1810,6 +1934,20 @@ df.pivot_table(index='genre', columns='platform', values='eu_sales', aggfunc='su
 
 > [!comp] groupby × pivot_table
 > `groupby` com uma coluna de valor devolve uma **Series** com índice em vários níveis. `pivot_table` devolve um **DataFrame** em formato de grade, mais fácil de ler e de plotar.
+
+```lado quando
+quer a grade pronta :: já está num groupby
+df.pivot_table(index='genre',
+               columns='platform',
+               values='eu_sales',
+               aggfunc='sum')
+---
+(df.groupby(['genre', 'platform'])
+   ['eu_sales'].sum()
+   .unstack())
+===
+**Como escolher:** para uma tabela de cruzamento, a `pivot_table` diz com todas as letras o que vai em cada lugar. O `.unstack()` pega o último nível do índice (`platform`) e vira colunas. Sem ele, o `groupby` fica empilhado numa lista só. Em versões novas do pandas, as colunas podem sair em outra ordem, com os mesmos valores.
+```
 
 ## concat(): empilhar
 
@@ -2082,9 +2220,19 @@ C(n, k) = n! // k!(n − k)!
 
 ```python
 from math import factorial, comb
-factorial(3)                                         # 6 jeitos de tirar 3 bolinhas
-factorial(10) / (factorial(3) * factorial(10 - 3))   # 120 casquinhas de 3 sabores entre 10
-comb(10, 3)                                          # 120, atalho
+factorial(3)      # 6 jeitos de tirar 3 bolinhas
+```
+
+Casquinhas de 3 sabores, escolhendo entre 10:
+
+```lado prefira
+comb() :: a fórmula com factorial
+comb(10, 3)      # 120
+---
+factorial(10) // (
+    factorial(3) * factorial(7))   # 120
+===
+**Por quê:** só dois números, na ordem em que se fala: "de 10, escolho 3". A fórmula serve para entender de onde vem a conta (o 7 é 10 − 3).
 ```
 
 ```desenho podio-casquinha
@@ -2766,7 +2914,17 @@ with open('my_file.txt') as f:           # 'r' (leitura) é o padrão
         print(line.rstrip())             # tira o \n do fim
 ```
 
-O `with` fecha o arquivo sozinho ao sair do bloco. Sem ele, chame `f.close()`.
+```lado prefira
+with :: abrir e fechar na mão
+with open('my_file.txt') as f:
+    texto = f.read()
+---
+f = open('my_file.txt')
+texto = f.read()
+f.close()
+===
+**Por quê:** o `with` fecha o arquivo sozinho, mesmo que dê erro no meio. Na mão, um erro antes do `f.close()` deixa o arquivo aberto.
+```
 
 | Leitura | Devolve |
 |---|---|
@@ -3225,6 +3383,18 @@ O WHERE tira as linhas que não passam (Carrie e Coraline têm menos de 700 pág
 | `BETWEEN a AND b` | `WHERE date_pub BETWEEN '1996-01-01' AND '2000-12-31'` (inclui os limites) |
 | `IN (...)` / `NOT IN (...)` | `WHERE genre IN ('Humor', 'Fantasy')` |
 
+```lado prefira
+IN :: vários OR
+SELECT name FROM books
+WHERE genre IN ('Humor', 'Fantasy');
+---
+SELECT name FROM books
+WHERE genre = 'Humor'
+   OR genre = 'Fantasy';
+===
+**Por quê:** é o `isin()` do SQL. Cresce com mais um item na lista, e você escapa da armadilha do `AND` com `OR` explicada a seguir.
+```
+
 > [!regra] AND antes de OR
 > Como no Python, o `AND` é resolvido antes. Use parênteses:
 > ```sql
@@ -3342,7 +3512,22 @@ LIMIT 3;                          -- só as 3 primeiras
 | Usa | Colunas da tabela | Resultado de funções (`COUNT(name) > 1`) |
 | `COUNT()` dentro | Erro | É para isso que ele serve |
 
-Quando os dois funcionam (filtro numa coluna do GROUP BY), prefira `WHERE`: sobra menos coisa para agrupar.
+Só há um caso em que os dois funcionam: o filtro é numa coluna que está no `GROUP BY`.
+
+```lado prefira
+WHERE :: HAVING
+SELECT author, COUNT(name)
+FROM books
+WHERE author != 'Stephen King'
+GROUP BY author;
+---
+SELECT author, COUNT(name)
+FROM books
+GROUP BY author
+HAVING author != 'Stephen King';
+===
+**Por quê:** o `WHERE` tira as linhas antes, e o banco agrupa menos coisa. Se o filtro usa uma conta, como `COUNT(name) > 1`, só o `HAVING` serve.
+```
 
 ## Ordem de execução
 
@@ -3710,7 +3895,22 @@ FROM books;
 - Testa os `WHEN` de cima para baixo e para no primeiro verdadeiro (a ordem importa).
 - Sem `ELSE`, o que não bateu vira NULL.
 - Todos os resultados precisam ser do mesmo tipo.
-- `COALESCE(publisher_id, -1)`: devolve o primeiro valor não NULL. Atalho para "trocar NULL por X".
+- `COALESCE(publisher_id, -1)`: devolve o primeiro valor não NULL. Serve para "trocar NULL por X":
+
+```lado prefira
+COALESCE :: CASE
+SELECT name,
+  COALESCE(publisher_id, -1) AS editora
+FROM books;
+---
+SELECT name,
+  CASE WHEN publisher_id IS NULL THEN -1
+       ELSE publisher_id
+  END AS editora
+FROM books;
+===
+**Por quê:** uma linha, e o nome da coluna aparece uma vez só. Use o `CASE` quando a troca tem mais de uma regra.
+```
 
 ## LIKE
 
@@ -4278,22 +4478,32 @@ Para que serve: acompanhar o mesmo grupo no tempo ("dos que entraram em março, 
 
 A tabela de pedidos tem uma linha por pedido. A ideia é colocar, ao lado de cada pedido, a data do **primeiro** pedido daquele cliente: essa é a coorte dele.
 
+**1. A primeira compra de cada cliente, ao lado de cada pedido** (rode só um dos dois):
+
+```lado prefira
+transform() :: min() + join()
+orders['first_order_date'] = (
+    orders.groupby('customer_id')
+    ['order_date'].transform('min'))
+---
+first_order = (
+    orders.groupby('customer_id')
+    ['order_date'].min())
+first_order.name = 'first_order_date'
+orders = orders.join(first_order,
+                     on='customer_id')
+===
+**Por quê:** o `transform` calcula e já devolve uma linha por pedido. Sem ele, você calcula numa tabela separada, dá nome e cola de volta. O curso ensina o caminho longo.
+```
+
+**2. O resto da montagem:**
+
 ```python
-# 1. Primeira compra de cada cliente
-first_order = orders.groupby('customer_id')['order_date'].min()
-first_order.name = 'first_order_date'        # evita conflito com a coluna order_date
-
-# 2. Devolver para cada pedido
-orders = orders.join(first_order, on='customer_id')
-
-# atalho para 1 + 2:
-orders['first_order_date'] = orders.groupby('customer_id')['order_date'].transform('min')
-
-# 3. Cortar as duas datas no mês
+# Cortar as duas datas no mês
 orders['first_order_month'] = orders['first_order_date'].astype('datetime64[M]')
 orders['order_month'] = orders['order_date'].astype('datetime64[M]')
 
-# 4. Uma linha por coorte
+# Uma linha por coorte
 orders.groupby('first_order_month').agg(
     {'order_id': 'nunique', 'customer_id': 'nunique', 'revenue': 'sum'})
 ```
@@ -4882,6 +5092,10 @@ Toda empresa quer receita e lucro, mas ninguém melhora todas as métricas ao me
 | Quando aparece | **Antes** do resultado; dá tempo de agir | **Depois**; explica o passado |
 | Exemplos | CAC, LTV previsto, conversão, 2ª compra em 30 dias | Receita do trimestre fechado |
 
+```desenho chuva-antecipada
+A nuvem escura é a métrica antecipada: ainda dá tempo de pegar o guarda-chuva. O chão molhado é a defasada: só confirma que choveu.
+```
+
 Na tabela: **CAC** é quanto custa trazer um cliente novo, e **LTV** é quanto um cliente rende enquanto compra (os dois no [8.3](#c8-3)). O LTV completo só se conhece depois, por isso aqui ele entra como **previsto**: estimado pelas primeiras compras, ele avisa antes se a receita vai vir.
 
 Uma métrica antecipada boa anda junto com o resultado: o Facebook viu que quem tinha 10 amigos continuava postando, ajudou os novos a chegar nos 10 e a retenção subiu. Uma furada sobe sozinha: o streaming mediu filmes vistos no mês grátis; o pessoal assistiu muito e não assinou.
@@ -4902,6 +5116,10 @@ Ticket médio = receita // nº de compras
 > [!ex] Brigadeiro Express
 > 2.000 visitantes × conversão de 3% = 60 pedidos. 60 × ticket de R$ 50 = R$ 3.000. RPV = 3.000 ÷ 2.000 = **R$ 1,50** por visitante.
 > Frase para decorar: chega gente → parte compra → cada compra vale um tanto → receita.
+
+```desenho receita-brigadeiro
+A receita aberta em pedaços: 2.000 visitantes, 3% compram (60 pedidos), cada pedido vale R$ 50, e o total dá R$ 3.000.
+```
 
 > [!erro] Mais visitantes sempre dá mais dinheiro?
 > Anúncio numa rede nova trouxe 1.000 visitantes com 1% de conversão: 10 pedidos, R$ 500, RPV caiu para R$ 0,50. Abrindo de outro jeito: gastou R$ 800 para 10 clientes, **CAC = R$ 80**, LTV de R$ 50. Cada cliente dessa rede dá R$ 30 de prejuízo.
@@ -4971,8 +5189,13 @@ Regras para o diário funcionar: **outra pessoa confere** cada linha; **transpar
 ## De onde vêm as hipóteses :lampada:
 
 - **Brainstorm:** nenhuma crítica durante a sessão; até a ideia mais esquisita é anotada.
-- **Fontes:** material de estudo, sua experiência de outra área, concorrentes, feedback de clientes (vendas, suporte, avaliações em lojas de apps), análise de UX, os próprios dados, TRIZ (método para problemas criativos).
+- **Fontes:** material de estudo, sua experiência de outra área, concorrentes, feedback de clientes (vendas, suporte, avaliações em lojas de apps), análise de UX, os próprios dados, TRIZ (explicado logo abaixo).
 - **A rodada do "porém"**, depois do brainstorm: cada pessoa aponta um ponto fraco, teste já feito ou conflito. Durante o brainstorm, o "porém" mata a ideia antes de crescer; depois, filtra o que vale testar.
+
+> [!def] TRIZ em poucas palavras
+> Sigla russa para "teoria da resolução de problemas inventivos". Serve para quando **melhorar uma coisa piora outra**. Você escreve esse conflito e procura como outras áreas já resolveram um parecido.
+>
+> Exemplo: "quero mais informação na página do brigadeiro, mas página cheia espanta o cliente". Solução conhecida: mostrar só quando a pessoa pede, com um botão "ver ingredientes". Isso já é uma ideia para testar. Para o curso, basta saber o que é.
 
 ## Da ideia à hipótese
 
@@ -4992,6 +5215,13 @@ Uma boa hipótese é lógica, testável, não contradiz fatos conhecidos, útil,
 
 > [!erro] A hipótese incompleta da Maria
 > Passou a ideia de anúncio pago e esqueceu dois limites: não anunciar em buscas genéricas ("iPhone") e o ROI dos clientes novos tem que ser positivo. A receita subiu, mas cada cliente custou caro demais e a campanha deu prejuízo. A parte do "desde que" é a mais esquecida.
+
+> [!teste] Teste rápido
+> 1. Uma loja quer saber **antes** do fim do trimestre se a receita vai subir. Qual acompanhar: a receita do trimestre passado ou a 2ª compra em 30 dias?
+>
+> 2. O que falta nesta hipótese: "Se o frete for grátis, as vendas vão subir"?
+>
+> *Respostas: 1) A 2ª compra em 30 dias, que é antecipada, desde que os dados mostrem que ela anda junto com a receita. 2) Falta onde e a partir de que valor o frete é grátis, qual métrica exata, e o "desde que" (por exemplo, desde que a margem não caia).*
 
 
 # ===== 9.2-metodo-experimental =====
@@ -5093,6 +5323,10 @@ O método mais preciso, e também o mais caro e o mais fácil de estragar.
 
 Sem dados suficientes: aceite menos precisão ou use outro método.
 
+```desenho ab-sorteio
+Cada visitante é sorteado para A ou B. A Páscoa atinge os dois grupos igual, então a única diferença que sobra é o botão.
+```
+
 > [!erro] Divisão errada × divisão certa (Brigadeiro Express)
 > **Errada:** A = clientes de São Paulo, B = clientes do Rio. Se B vender mais, foi o botão novo ou foi a cidade?
 >
@@ -5167,6 +5401,10 @@ Razão = conversão B // conversão A
 Diferença relativa (%) = (razão − 1) × 100
 ```
 
+```desenho pp-relativo
+A mesma subida medida de dois jeitos. No preço: R$ 1 ou 20%. Na conversão: 0,20 ponto percentual ou 19%.
+```
+
 > [!ex] As duas contas
 > **Absoluta:** 1,25 − 1,05 = **0,20 ponto percentual**.
 >
@@ -5175,3 +5413,10 @@ Diferença relativa (%) = (razão − 1) × 100
 > É como o brigadeiro de R$ 5 que foi para R$ 6: subiu R$ 1 ou 20%. Errado seria dizer "20 pontos percentuais", que levaria B a 21,05%.
 >
 > E os 19% também são **da amostra**: só viram resultado de verdade se a diferença passar no teste (valor-p abaixo do alpha).
+
+> [!teste] Teste rápido
+> 1. "Os clientes desistem no carrinho porque o frete assusta." Método qualitativo ou quantitativo?
+>
+> 2. A conversão foi de 2% para 3%. Quanto subiu em pontos percentuais e em termos relativos?
+>
+> *Respostas: 1) Qualitativo: tem "porque", você quer o motivo. Para saber quantos desistem, aí é quantitativo. 2) 1 ponto percentual, ou 50% a mais (3 ÷ 2 = 1,5).*
