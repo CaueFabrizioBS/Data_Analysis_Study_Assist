@@ -22,7 +22,8 @@ def dados():
     ad = pd.DataFrame({"device_type": ["desktop", "mobile", "desktop", "mobile", "desktop"], "time": [10, N, 20, 4, N]})
     celestial = pd.DataFrame([[1, 2, 3]], columns=["Celestial bodies ", "MIN", " Max Dist"])
     return dict(pd=pd, np=np, df=df, orders=orders, analytics_data=ad, celestial=celestial, name="Maggie", age=23,
-                movies_duration=[142, 175], comb=math.comb, factorial=math.factorial)
+                movies_duration=[142, 175], financial_info={'American Express': 93.23, 'Boeing': 178.44, 'Nike': 97.99},
+                comb=math.comb, factorial=math.factorial)
 
 
 def py(codigo, extra):
@@ -63,6 +64,8 @@ def igual(a, b):
         return a.sort_index(axis=1).equals(b.sort_index(axis=1))
     if isinstance(a, pd.Series):
         return a.equals(b)
+    if isinstance(a, float):
+        return math.isclose(a, b)
     return a == b
 
 

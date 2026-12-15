@@ -673,6 +673,70 @@ for ox, tit, a, b, la, lb, ab, rel in ((20, "preço do brigadeiro", 5, 6, "R$ 5"
     s += t(ox + 128, 64, "absoluta", P, 13) + t(ox + 128, 82, ab, P, 16) + t(ox + 128, 114, "relativa", R, 13) + t(ox + 128, 132, rel, R, 16)
 files["pp-relativo"] = svg("0 0 520 178", 480, s)
 
+M = 'font-family="Cascadia Mono, Consolas, monospace" xml:space="preserve"'
+def mono(x, y, s, c=K, size=13):
+    return f'<text x="{x}" y="{y}" font-size="{size}" {M} fill="{c}">{s}</text>'
+
+# ---------- 40. forma e biscoitos (5.4)
+def biscoito(cx, cy, e, cor, fundo, trac=""):
+    d = (f"M{cx - 9 * e} {cy - 14 * e} A{14 * e} {14 * e} 0 1 1 {cx + 9 * e} {cy - 14 * e} L{cx + 34 * e} {cy - 12 * e} q{9 * e} {8 * e} 0 {16 * e} "
+         f"L{cx + 14 * e} {cy + 5 * e} L{cx + 24 * e} {cy + 36 * e} q{-9 * e} {10 * e} {-17 * e} 2 L{cx} {cy + 20 * e} L{cx - 7 * e} {cy + 38 * e} "
+         f"q{-9 * e} {8 * e} {-17 * e} {-2 * e} L{cx - 14 * e} {cy + 5 * e} L{cx - 34 * e} {cy + 4 * e} q{-9 * e} {-8 * e} 0 {-16 * e} z")
+    return f'<path d="{d}" fill="{fundo}" stroke="{cor}" stroke-width="3" stroke-linejoin="round" {trac}/>'
+def rosto(cx, cy):
+    return (f'<circle cx="{cx - 5}" cy="{cy - 26}" r="2" fill="{K}"/><circle cx="{cx + 5}" cy="{cy - 26}" r="2" fill="{K}"/>'
+            f'<path d="M{cx - 5} {cy - 19} q5 5 10 0" fill="none" stroke="{K}" stroke-width="1.8"/><circle cx="{cx}" cy="{cy - 4}" r="2" fill="{R}"/><circle cx="{cx}" cy="{cy + 7}" r="2" fill="{R}"/>')
+s = biscoito(80, 78, 1.25, B, "#fff", 'stroke-dasharray="7 5"') + t(80, 150, "class Knight", B, 16, "middle") + t(80, 170, "a forma", B, 14, "middle")
+s += flecha(140, 78, 188, K)
+for cx, nome, vida in ((246, "Arthur", "110"), (392, "Lancelot", "100")):
+    s += biscoito(cx, 78, 1.1, "#b5651d", "#fdebd3") + rosto(cx, 78)
+    s += t(cx, 150, f"name = {nome}", "#b5651d", 15, "middle") + t(cx, 170, f"health = {vida}", G, 15, "middle")
+s += t(319, 22, "os biscoitos: cada objeto tem os seus dados", K, 14, "middle")
+files["forma-biscoito"] = svg("0 0 520 182", 480, s)
+
+# ---------- 41. caminhos do try (5.4)
+def caixinha(x, y, w, a, b, c, f):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="48" rx="10" fill="{f}" stroke="{c}" stroke-width="2.5"/>' + t(x + w / 2, y + 21, a, c, 17, "middle") + t(x + w / 2, y + 39, b, K, 13, "middle")
+s = caixinha(10, 66, 104, "try", "tenta abrir", B, "#eef4ff")
+s += caixinha(196, 14, 130, "else", "só se deu certo", G, "#f0fdf4") + caixinha(196, 118, 130, "except", "só se deu erro", R, "#fef2f2")
+s += caixinha(406, 66, 106, "finally", "sempre roda", P, "#f7f0fb")
+for y1, y2, c in ((80, 38, G), (100, 142, R)):
+    s += f'<path d="M116 {y1} C150 {y1} 152 {y2} 186 {y2} M179 {y2 - 6} l8 6 -8 6" fill="none" stroke="{c}" stroke-width="2.5" stroke-linecap="round"/>'
+    s += f'<path d="M328 {y2} C364 {y2} 364 {y1} 396 {y1} M389 {y1 - 6} l8 6 -8 6" fill="none" stroke="{c}" stroke-width="2.5" stroke-linecap="round"/>'
+s += t(128, 42, "deu certo", G, 14, "middle") + t(128, 148, "deu erro", R, 14, "middle")
+files["try-caminhos"] = svg("0 0 520 176", 480, s)
+
+# ---------- 42. json ida e volta (5.4)
+s = f'<rect x="10" y="46" width="176" height="64" rx="10" fill="#fffbea" stroke="{Y}" stroke-width="2.5"/>' + mono(24, 84, "'{\"base\": \"USD\"}'", K, 14) + t(98, 30, "texto JSON", "#b98900", 16, "middle") + t(98, 132, "viaja pela internet", K, 14, "middle")
+s += f'<rect x="336" y="46" width="176" height="64" rx="10" fill="#eef4ff" stroke="{B}" stroke-width="2.5"/>' + mono(362, 84, "{'base': 'USD'}", K, 14) + t(424, 30, "dicionário Python", B, 16, "middle") + t(424, 132, "dá para usar ['base']", K, 14, "middle")
+s += flecha(198, 62, 324, G) + t(261, 52, "json.loads", G, 16, "middle")
+s += f'<path d="M324 94 H198 M206 88 l-8 6 8 6" fill="none" stroke="{P}" stroke-width="2.5" stroke-linecap="round"/>' + t(261, 116, "json.dumps", P, 16, "middle")
+files["json-ida-volta"] = svg("0 0 520 144", 480, s)
+
+# ---------- 43. ler o traceback de baixo para cima (6.1)
+s = f'<rect x="10" y="10" width="330" height="152" rx="10" fill="#fff" stroke="{K}" stroke-width="2.5"/>'
+for y, txt, c in ((34, "KeyError   Traceback (most recent call last)", "#9aa3b2"), (56, "Cell In[3], line 2", "#9aa3b2"), (80, "      1 precos = {'leite': 4.5}", K), (102, "----&gt; 2 precos['pão']", B), (144, "KeyError: 'pão'", R)):
+    s += mono(22, y, txt, c, 11.5 if y < 60 else 13)
+s += f'<rect x="16" y="128" width="128" height="24" rx="6" fill="none" stroke="{R}" stroke-width="2"/>'
+for y, c, n, a, b in ((140, R, "1", "comece aqui: o tipo", "do erro e o detalhe"), (98, B, "2", "depois a setinha:", "a linha do seu código")):
+    x0 = 150 if n == "1" else 196
+    s += f'<path d="M356 {y} H{x0} M{x0 + 8} {y - 6} l-8 6 8 6" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round"/>'
+    s += f'<circle cx="368" cy="{y}" r="11" fill="{c}"/>' + t(368, y + 5, n, "#fff", 15, "middle") + t(386, y - 2, a, c, 13) + t(386, y + 14, b, c, 13)
+s += f'<path d="M368 64 V36 M362 44 l6 -9 6 9" fill="none" stroke="{G}" stroke-width="2.5" stroke-linecap="round"/>' + t(386, 46, "de baixo para cima", G, 14)
+files["traceback-leitura"] = svg("0 0 520 172", 490, s)
+
+# ---------- 44. lista de dicionários vira tabela (6.2)
+s = ""
+for y, c, f, n, a in ((14, B, "#eef4ff", "The Shawshank R.", "1994"), (88, G, "#f0fdf4", "The Godfather", "1972")):
+    s += f'<rect x="10" y="{y}" width="196" height="62" rx="10" fill="{f}" stroke="{c}" stroke-width="2.5"/>'
+    s += t(22, y + 25, "movie_name:", P, 14) + t(106, y + 25, n, K, 13) + t(22, y + 47, "year:", P, 14) + t(106, y + 47, a, K, 14)
+s += flecha(218, 82, 290) + t(254, 68, "pd.DataFrame", K, 13, "middle")
+s += cel(302, 46, 140, "movie_name", "#f7f0fb", P) + cel(442, 46, 64, "year", "#f7f0fb", P)
+s += cel(302, 70, 140, "The Shawshank R.", "#eef4ff") + cel(442, 70, 64, "1994", "#eef4ff")
+s += cel(302, 94, 140, "The Godfather", "#f0fdf4") + cel(442, 94, 64, "1972", "#f0fdf4")
+s += t(404, 36, "chave = coluna", P, 14, "middle") + t(404, 140, "dicionário = linha", K, 14, "middle")
+files["dicts-tabela"] = svg("0 0 520 160", 480, s)
+
 for name, content in files.items():
     (OUT / f"{name}.svg").write_text(content, encoding="utf-8")
 print(", ".join(sorted(files)))

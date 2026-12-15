@@ -2803,21 +2803,31 @@ Escopo: **local** (dentro da função, tem prioridade), **global** (fora de fun�
 
 ## Dicas de tipo e mypy
 
+**Dica de tipo** é uma anotação que diz o que a função espera receber (`text: str`) e o que devolve (`-> list`). Serve para quem lê o código não precisar adivinhar:
+
 ```python
 def list_of_words(text: str, sep: str = " ") -> list:
     return text.split(sep)
 ```
 
-O Python **não** confere os tipos ao rodar: `list_of_words("a b", sep=None)` funciona. O `mypy` analisa o arquivo e avisa:
+O Python **não** confere os tipos ao rodar: `list_of_words("a b", sep=None)` funciona. O `mypy` é um programa à parte, que lê o arquivo **sem rodar** e avisa quando uma anotação não bate:
 
 ```bash
 mypy list_of_words.py
 # error: Argument "sep" has incompatible type "None"; expected "str"
 ```
 
+> [!dica] Analista usa isso?
+> Pouco. Num notebook, quase nunca. Você vai encontrar as dicas de tipo lendo código de outras pessoas, então basta saber ler. O mypy aparece em projetos grandes, com muita gente mexendo no mesmo código.
+
 ## Exceções: try / except / else / finally :alerta:
 
+```desenho try-caminhos
+Deu certo: try, else, finally. Deu erro: try, except, finally. O finally está no fim dos dois caminhos.
+```
+
 ```python
+im = None                                     # ainda não abriu nada
 try:
     im = Image.open(args.input_file)          # tenta
 except FileNotFoundError:
@@ -2826,9 +2836,13 @@ except Exception as error_msg:
     print(error_msg)                          # qualquer outro erro
 else:
     print('funcionando sem problemas')        # só se NÃO deu erro
-finally:
-    im.close()                                # SEMPRE roda
+finally:                                      # SEMPRE roda
+    if im is not None:                        # só fecha se chegou a abrir
+        im.close()
 ```
+
+> [!erro] Erro comum: fechar o que nunca abriu
+> Se o arquivo não existe, o `Image.open` falha e a variável `im` não é criada. Um `im.close()` direto no `finally` daria um **segundo erro** (`NameError`). Por isso o `im = None` no começo e o `if` no fim.
 
 > [!dica] finally é fechar a geladeira
 > Você abre a geladeira procurando algo para beber. Achando ou não, fecha a porta. Em dados: fechar a conexão com o banco ou o arquivo, com erro ou sem erro.
@@ -2841,18 +2855,51 @@ finally:
 # module.py
 import re
 def check_email(string: str):
-    if re.match(r'[.\w]+@\w+[.]\w+', string):    # expressão regular: algo@algo.algo
+    if re.match(r'[.\w]+@\w+[.]\w+', string):    # tem cara de e-mail?
         print('correto')
 
 # myscript.py (mesma pasta)
 from module import check_email      # melhor que "import *": deixa claro o que veio de onde
 ```
 
-**`if __name__ == '__main__':`** roda o bloco só quando o arquivo é executado direto (`python module_1.py`). Quando outro arquivo faz `import module_1`, o bloco é ignorado. Bom para testes rápidos.
+Aquele texto estranho é uma **expressão regular** (regex): um molde para reconhecer pedaços de texto. O `re.match` confere se o texto **começa** seguindo o molde. Com `ana.silva@gmail.com`:
+
+| Pedaço | Aceita | No exemplo |
+|---|---|---|
+| `[.\w]+` | Um ou mais: letra, número, `_` ou ponto | `ana.silva` |
+| `@` | O próprio @ | `@` |
+| `\w+` | Uma ou mais letras, números ou `_` | `gmail` |
+| `[.]` | Um ponto de verdade | `.` |
+| `\w+` | Uma ou mais letras, números ou `_` | `com` |
+
+Não precisa decorar agora: a regex completa, com todos os símbolos, está no [7.1](#c7-1).
+
+### if \_\_name\_\_ == '\_\_main\_\_'
+
+Serve para um arquivo ter **dois usos**: rodar sozinho e ser importado por outro. O Python guarda em `__name__` o jeito como o arquivo foi chamado:
+
+| Como foi chamado | `__name__` vale | O bloco do `if` |
+|---|---|---|
+| `python module.py` | `'__main__'` | Roda |
+| `import module` em outro arquivo | `'module'` | É ignorado |
+
+```python
+# no fim do module.py
+if __name__ == '__main__':
+    check_email('ana.silva@gmail.com')     # teste rápido: não roda quando alguém importa
+```
+
+Em notebook não faz falta. Em script `.py` é comum, então vale reconhecer.
 
 ## Programação orientada a objetos (classes)
 
 Dicionários guardam dados, mas cada "personagem" vira uma cópia solta e as funções ficam separadas. Uma **classe** é um molde que junta **atributos** (dados) e **métodos** (funções).
+
+```desenho forma-biscoito
+A classe é a forma; cada objeto é um biscoito feito com ela. Saem da mesma forma, mas cada um tem o seu nome e a sua vida.
+```
+
+Você já usa classes sem perceber: `DataFrame` é uma classe, `df` é um objeto, `df.shape` é um atributo e `df.head()` é um método. Um analista raramente **escreve** uma classe, mas usa várias todo dia.
 
 ```python
 class Knight:
@@ -2868,6 +2915,8 @@ arthur = Knight('Arthur')             # objeto (instância)
 arthur.heal(10)                       # health = 110
 arthur.health = 150                   # atributo pode ser alterado direto
 ```
+
+Um **decorador** é a linha com `@` logo acima do `def`. É uma etiqueta que muda o jeito como a função é tratada. Nas classes, ele diz o que o método recebe primeiro:
 
 | Tipo de método | Decorador | Primeiro parâmetro | Uso típico |
 |---|---|---|---|
@@ -2969,6 +3018,10 @@ Formatos de texto para guardar e trocar dados estruturados. JSON é o padrão da
 
 Macete: o **s** no fim é de **s**tring.
 
+```desenho json-ida-volta
+O texto JSON é o que viaja pela internet. loads transforma o texto em dicionário; dumps faz o caminho de volta.
+```
+
 ## APIs web
 
 API é a "porta" que um sistema abre para outros programas pedirem dados. Você manda uma requisição para um **endpoint** (URL) e recebe a resposta, quase sempre em JSON.
@@ -2999,6 +3052,13 @@ def test_get_age_group():
     assert get_age_group(8) == 'crianças'
 ```
 
+> [!teste] Teste rápido
+> 1. Seu arquivo tem um teste dentro de `if __name__ == '__main__':`. Um colega escreve `import module`. O teste roda no computador dele?
+>
+> 2. Você recebeu o texto `'{"base": "USD"}'` e quer ler a moeda. Qual função usa antes?
+>
+> *Respostas: 1) Não. Quando o arquivo é importado, `__name__` vale `'module'`, e o bloco é ignorado. 2) `json.loads(texto)["base"]`: o `loads`, com s de string, transforma o texto em dicionário.*
+
 
 # ===== 6.1-documentacao-e-erros =====
 
@@ -3026,6 +3086,10 @@ Onde procurar: docs.python.org (Python), pandas.pydata.org (pandas), matplotlib.
 
 O traceback mostra o caminho até o erro. Leia **de baixo para cima**: a última linha diz o tipo de erro e a mensagem; a setinha `---->` aponta a linha do seu código.
 
+```desenho traceback-leitura
+Comece pela última linha: KeyError, a chave 'pão' não existe. Depois suba até a setinha, que mostra a linha do código.
+```
+
 | Erro | Causa | Exemplo |
 |---|---|---|
 | `SyntaxError` | Sintaxe errada | Faltou `:` ou parêntese |
@@ -3036,12 +3100,18 @@ O traceback mostra o caminho até o erro. Leia **de baixo para cima**: a última
 | `TypeError` | Tipo errado para a operação | `'a' + 1` |
 | `ValueError` | Tipo certo, valor impossível | `int('abc')` |
 
-> [!corrigido]
-> No caderno ficou: "IndexError: elemento inexistente em dicionário ou lista".
-> O certo: em lista é `IndexError`; em dicionário é **`KeyError`**.
+> [!erro] Erro comum: trocar IndexError e KeyError
+> Lista usa posição, então a posição que falta dá `IndexError`. Dicionário usa chave, então a chave que falta dá **`KeyError`**. Coluna de DataFrame também é chave: nome errado dá `KeyError`.
 
 > [!relembrando] try / except
 > O `try` roda um código que pode dar erro; se der, o `except` pega o erro e o programa segue em vez de parar. Ex.: `float('abc')` dentro de um `try` cai no `except ValueError`. Começou no [1.2](#c1-2) e foi a fundo no [5.4](#c5-4).
+
+> [!teste] Teste rápido
+> 1. A última linha do erro é `KeyError: 'idade'`, e o código era `df['idade']`. O que você confere primeiro?
+>
+> 2. `int('12 anos')` dá `TypeError` ou `ValueError`?
+>
+> *Respostas: 1) Os nomes das colunas, com `df.columns`: pode ser maiúscula, acento ou espaço sobrando. 2) `ValueError`: o tipo está certo (texto), o conteúdo é que não vira número.*
 
 
 # ===== 6.2-python-em-mais-detalhes =====
@@ -3054,7 +3124,12 @@ title: Dicionários, funções e Series a fundo
 fontes: ["62 Python em mais detalhes"]
 ---
 
-Revisão aprofundada de três temas do Sprint 2. A base está em [2.2 Dicionários](#c2-2), [2.3 Funções](#c2-3) e [2.4 pandas](#c2-4).
+Três temas do Sprint 2, agora com mais detalhe.
+
+> [!relembrando] O básico em 30 segundos
+> - **Dicionário** guarda pares de chave e valor: em `precos = {'leite': 4.5}`, `precos['leite']` dá 4.5. ([2.2](#c2-2))
+> - **Função** é um bloco com nome: recebe **parâmetros**, faz a conta e entrega com `return`. ([2.3](#c2-3))
+> - **DataFrame** é a tabela; **Series** é uma coluna dela, como `df['genre']`. ([2.4](#c2-4))
 
 ## Percorrendo um dicionário
 
@@ -3067,10 +3142,32 @@ for value in financial_info.values():      # só os valores
     print(value)
 for key, value in financial_info.items():  # os dois juntos
     print(key, value)
+```
 
-total_value = 0
+Precisa da chave e do valor:
+
+```lado prefira
+.items() :: buscar pela chave
+for key, value in financial_info.items():
+    print(key, value)
+---
+for key in financial_info:
+    print(key, financial_info[key])
+===
+**Por quê:** o valor já vem na mão, com nome próprio. No outro jeito você volta ao dicionário a cada volta do ciclo.
+```
+
+Precisa só do total:
+
+```lado prefira
+sum() nos valores :: somar no for
+total = sum(financial_info.values())
+---
+total = 0
 for value in financial_info.values():
-    total_value += value
+    total += value
+===
+**Por quê:** é o mesmo `sum()` das listas, porque `.values()` entrega os valores em fila. Funciona também com `max()` e `min()`.
 ```
 
 ## Estruturas aninhadas
@@ -3089,6 +3186,10 @@ for route, times in bus_schedule.items():   # os nomes route e times são livres
 ```
 
 **Lista de dicionários:** funciona como uma tabela, cada dicionário é uma linha e as chaves são as colunas. É o formato que as APIs costumam devolver.
+
+```desenho dicts-tabela
+Cada dicionário vira uma linha, e cada chave vira uma coluna. Por isso o pd.DataFrame aceita a lista direto.
+```
 
 ```python
 movies_table = [
@@ -3173,6 +3274,13 @@ df['total_play'].mean(), df_drop_skip['total_play'].mean()       # 99.7 → 206.
 
 > [!dica] Limpar aproxima média e mediana
 > Com as músicas puladas (poucos segundos), a mediana era 21 e a média 100: distribuição bem assimétrica. Tirando os pulos, as duas ficam perto de 200. Filtrar o que não interessa muda a conclusão.
+
+> [!teste] Teste rápido
+> 1. O que `omelet(0)` devolve, e o `print` do fim aparece na tela?
+>
+> 2. Numa Series com índice 0, 1, 2, 3..., quantos elementos vêm em `s.loc[5:10]` e em `s[5:10]`?
+>
+> *Respostas: 1) Devolve 'Como fazer uma omelete sem ovos?'. O `print` nunca aparece: a função já parou no `return`. 2) `s.loc[5:10]` traz 6 (inclui o 10); `s[5:10]` traz 5 (para antes do 10).*
 
 
 # ===== 7.1-dados-da-web =====
