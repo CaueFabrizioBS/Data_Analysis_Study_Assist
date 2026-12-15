@@ -1,0 +1,125 @@
+# Índice de tarefas ("Quero..."), logo depois da capa. Os números de página saem sozinhos no build.
+# Cada tarefa: [quero, uso, "cap/começo do título da seção"]
+#   4º item opcional = etiqueta SQL: ["comando", "cap/começo do título da seção"]
+# Título de seção que não existir faz o build parar.
+
+- grupo: "Abrir e conhecer os dados"
+  icone: lupa
+  cor: azul
+  tarefas:
+    - ["abrir um CSV ou Excel", "read_csv, read_excel", "2.4/Lendo arquivos"]
+    - ["abrir um CSV que veio todo grudado", "sep=';'", "3.1/CSV que não"]
+    - ["ver as primeiras linhas e os tipos", "head, sample, info", "3.1/Primeira olhada", ["SELECT * ... LIMIT 5", "7.6/1. Conhecer"]]
+    - ["ter média, mínimo e máximo de tudo", "describe", "3.1/describe"]
+    - ["contar os valores diferentes", "nunique", "2.5/Duplicados implícitos", ["COUNT(DISTINCT col)", "7.2/Funções de agregação"]]
+    - ["contar quantas vezes cada valor aparece", "value_counts", "3.2/Contando ausentes", ["COUNT(*) + GROUP BY", "7.3/GROUP BY"]]
+
+- grupo: "Limpar"
+  icone: vassoura
+  cor: verde
+  tarefas:
+    - ["arrumar os nomes das colunas", "rename, .str", "2.5/Renomear"]
+    - ["ver se tem valor faltando", "isna().sum()", "3.2/Contando ausentes", ["IS NULL", "7.4/NULL e CASE"]]
+    - ["preencher o que falta", "fillna", "2.5/Valores ausentes", ["COALESCE", "7.4/NULL e CASE"]]
+    - ["decidir entre média e mediana", "mean, median", "3.2/Ausentes em quant"]
+    - ["achar e tirar linhas repetidas", "drop_duplicates", "2.5/Duplicados explícitos", ["HAVING COUNT(*) > 1", "7.6/2. Investigar"]]
+    - ["corrigir o mesmo nome escrito diferente", "unique, replace", "2.5/Duplicados implícitos"]
+    - ["transformar texto em número", "to_numeric, astype", "3.5/to_numeric", ["CAST ou ::", "7.2/CAST"]]
+    - ["trocar valores que seguem uma regra", ".loc, where", "3.3/Substituir", ["CASE WHEN", "7.4/NULL e CASE"]]
+
+- grupo: "Filtrar e ordenar"
+  icone: funil
+  cor: roxo
+  tarefas:
+    - ["ficar só com as linhas que interessam", "df[condição], query", "3.3/query", ["WHERE", "7.2/SELECT, FROM"]]
+    - ["juntar várias condições", "&, |, ~", "3.3/Várias condições", ["AND, OR, NOT", "7.2/SELECT, FROM"]]
+    - ["filtrar por uma lista de valores", "isin", "3.3/isin", ["IN (...)", "7.2/SELECT, FROM"]]
+    - ["escolher linhas e colunas", "loc, iloc", "3.3/loc × iloc", ["SELECT colunas", "7.2/SELECT, FROM"]]
+    - ["ordenar ou pegar os 5 maiores", "sort_values, nlargest", "3.1/Ordenando", ["ORDER BY ... LIMIT", "7.3/ORDER BY"]]
+
+- grupo: "Agrupar e criar colunas"
+  icone: caixa
+  cor: laranja
+  tarefas:
+    - ["calcular um total ou média por grupo", "groupby", "2.5/Agrupamento", ["GROUP BY", "7.3/GROUP BY"]]
+    - ["fazer contas diferentes por coluna", "agg", "3.7/agg"]
+    - ["montar uma tabela cruzada", "pivot_table", "3.7/pivot_table"]
+    - ["criar uma coluna com uma conta", "df['a'] + df['b']", "3.6/Colunas com contas"]
+    - ["criar faixas ou categorias", "apply", "3.6/Categorizar", ["CASE WHEN", "7.4/NULL e CASE"]]
+    - ["reaproveitar a mesma regra várias vezes", "def", "2.3/Por que usar"]
+
+- grupo: "Juntar tabelas"
+  icone: chave
+  cor: azul
+  tarefas:
+    - ["saber se é empilhar ou casar", "concat × merge", "3.7/Juntar tabelas"]
+    - ["casar duas tabelas por uma coluna", "merge", "3.7/merge", ["JOIN", "7.4/INNER JOIN"]]
+    - ["manter todos, mesmo sem par", "how='left'", "3.7/merge", ["LEFT JOIN", "7.4/LEFT JOIN e"]]
+    - ["empilhar arquivos iguais", "concat", "3.7/concat", ["UNION ALL", "7.4/UNION"]]
+
+- grupo: "Datas e textos"
+  icone: calendario
+  cor: verde
+  tarefas:
+    - ["transformar texto em data", "to_datetime", "3.5/to_datetime", ["col::timestamp", "7.3/Datas"]]
+    - ["pegar o mês, o dia ou a hora", ".dt.month, .dt.hour", "3.5/Pegando", ["EXTRACT", "7.3/Datas"]]
+    - ["agrupar por mês numa linha do tempo", ".dt.to_period('M')", "8.2/Montando", ["DATE_TRUNC", "7.3/Datas"]]
+    - ["acertar o fuso horário", "tz_localize, tz_convert", "3.5/Fuso"]
+    - ["cortar ou trocar pedaços de um texto", "replace, split, strip", "1.3/Métodos"]
+    - ["montar uma frase com variáveis", "f'{nome}'", "1.3/Strings formatadas", ["||", "7.2/Operadores"]]
+    - ["achar um padrão no meio do texto", "re.findall", "7.1/Expressões regulares", ["LIKE", "7.4/LIKE"]]
+
+- grupo: "SQL"
+  icone: banco
+  cor: sql
+  tarefas:
+    - ["entender um banco que nunca vi", "diagrama ER, PK, FK", "7.4/Chaves"]
+    - ["saber por onde começar a consulta", "6 passos do manual", "7.6/1. Conhecer"]
+    - ["transformar o enunciado em comando", "\"por\" = GROUP BY", "7.3/Traduzindo"]
+    - ["entender por que o apelido deu erro", "ordem de execução", "7.3/Ordem"]
+    - ["filtrar depois de agrupar", "HAVING", "7.3/ORDER BY"]
+    - ["achar quem não tem par", "LEFT JOIN + IS NULL", "7.4/Achando"]
+    - ["usar o resultado de outra consulta", "subconsulta", "7.3/Subconsultas"]
+    - ["ver o total do grupo em cada linha", "OVER (PARTITION BY)", "7.3/Funções de janela"]
+    - ["fazer ranking, acumulado ou mês a mês", "RANK, SUM OVER, LAG", "7.3/Funções de janela"]
+    - ["copiar uma receita pronta", "8 receitas", "7.6/5. Analisar"]
+    - ["levar o resultado para o pandas", "read_sql", "7.6/6. Entregar"]
+    - ["lembrar um comando rápido", "dicionário de SQL", "sql"]
+
+- grupo: "Gráficos e estatística"
+  icone: grafico
+  cor: roxo
+  tarefas:
+    - ["escolher o gráfico certo", "barras, linha, histograma", "3.4/Qual gráfico"]
+    - ["desenhar e ajustar o gráfico", "plot, title, figsize", "3.4/plot"]
+    - ["ver como os valores se espalham", "hist, boxplot, std", "4.1/Quartis"]
+    - ["ver se duas coisas andam juntas", "corr, scatter", "3.4/Correlação"]
+    - ["achar valores fora do normal", "IQR, três sigmas", "4.1/Quartis"]
+    - ["calcular a chance de algo acontecer", "binomial, normal", "4.2/Conceitos"]
+    - ["saber se a diferença é real ou sorte", "teste t, valor-p", "4.3/Os três testes"]
+
+- grupo: "Negócio"
+  icone: moeda
+  cor: laranja
+  tarefas:
+    - ["saber se a empresa dá lucro", "escada do lucro", "8.1/A escada"]
+    - ["saber se a campanha valeu a pena", "ROI, ROMI, ROAS", "8.1/ROI"]
+    - ["achar onde os clientes desistem", "funil, conversão", "8.1/Funil de vendas"]
+    - ["ver se os clientes voltam", "coorte, retenção", "8.2/Retenção"]
+    - ["saber quanto vale e quanto custa um cliente", "LTV, CAC", "8.3/LTV e CAC"]
+    - ["saber quantas vendas pagam os custos", "ponto de equilíbrio", "8.3/Ponto"]
+    - ["medir o uso do produto", "DAU, WAU, MAU", "8.4/DAU"]
+    - ["descobrir por que a métrica caiu", "decomposição", "9.1/Decomposição"]
+    - ["comparar a versão A com a B", "teste A/B", "9.2/Teste A/B no pandas"]
+
+- grupo: "Deu erro, e agora?"
+  icone: alerta
+  cor: vermelho
+  tarefas:
+    - ["KeyError", "confira o nome da coluna ou chave", "6.1/Lendo um erro"]
+    - ["TypeError", "texto misturado com número?", "1.2/Conversão"]
+    - ["ValueError", "tem '?' ou texto na coluna de número?", "3.5/to_numeric"]
+    - ["ModuleNotFoundError", "ambiente ativado? pacote instalado?", "5.2/Projeto novo"]
+    - ["a variável ficou None", "sort, ou função sem return", "2.3/print × return"]
+    - ["o total dobrou depois do merge", "chave repetida do outro lado", "7.4/INNER JOIN"]
+    - ["não sei ler o erro", "comece pela última linha", "6.1/Lendo um erro"]

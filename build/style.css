@@ -119,3 +119,19 @@ table.siglas { break-inside: auto; } table.siglas tr { break-inside: avoid; }
 table.sqld { table-layout: fixed; margin-bottom: 6px; } table.sqld td { vertical-align: top; width: 33%; }
 table.sqld td:first-child { width: 34%; } table.sqld .msig { overflow-wrap: anywhere; } code.msig.pd { background: #f0fdf4; }
 .nw { white-space: nowrap; }
+
+/* índice de tarefas */
+.tarefas { page-break-after: always; }
+.tarefas h1 { font-size: 26pt; margin: 0 0 2px; } .tarefas .lead { color: #4b5563; margin: 0 0 10px; font-size: 9.6pt; }
+.tcols { columns: 2; column-gap: 16px; }
+.tg { --c: #2563eb; --f: #eff6ff; margin: 0 0 12px; border-left: 3px solid var(--c); padding-left: 8px; break-inside: avoid; }
+.tg.sql { break-before: page; }
+.tg.verde { --c: #2f9e44; --f: #f0fdf4; } .tg.roxo { --c: #8e44ad; --f: #faf5ff; } .tg.laranja { --c: #c2620c; --f: #fff7ed; }
+.tg.sql { --c: #0f766e; --f: #ccfbf1; } .tg.vermelho { --c: #d63a30; --f: #fef2f2; }
+.tg h2 { font-size: 10.8pt; margin: 0 0 3px; padding: 3px 8px; border: none; border-radius: 7px; background: var(--f); color: var(--c); break-after: avoid; }
+.ti { break-inside: avoid; border-bottom: 1px solid #eef1f6; padding: 2px 0; font-size: 9.3pt; line-height: 1.42; }
+.tl { display: flex; justify-content: space-between; gap: 6px; } .tl code { font-size: 8pt; white-space: nowrap; }
+.tg.vermelho .tl code { white-space: normal; font-family: inherit; font-size: 8.8pt; background: none; color: #4b5563; padding: 0; }
+a.tp { flex: none; width: 24px; }
+.sqlt { background: #0f766e; color: #fff; border-radius: 4px; font-size: 6.6pt; padding: 1px 4px; letter-spacing: .4px; }
+.tl.s code { background: #e6f7f4; color: #0f5f58; }

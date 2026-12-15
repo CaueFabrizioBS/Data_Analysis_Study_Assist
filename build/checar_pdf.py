@@ -33,14 +33,29 @@ def main(toc=None) -> int:
     problemas = []
 
     # 1. links do sumário (páginas antes do primeiro capítulo)
+    sys.path.insert(0, str(Path(__file__).parent))
     if toc is None:
-        sys.path.insert(0, str(Path(__file__).parent))
         import build_pdf
         _, toc = build_pdf.build_html()
     titulos = [(t.split("  ", 1)[1] if re.match(r"^\d+\.\d+  ", t) else t) for _, t, a in toc
                if not re.match(r"^[fsm]-", a)]
+    # índice de tarefas: cada link cai no título certo? (lê a coluna da esquerda, depois a da direita)
+    import build_pdf
+    alvos, tar, ini = build_pdf.alvos_tarefas(toc), [], 1
+    while len(tar) < len(alvos):
+        ls = [l for l in doc[ini].get_links() if l.get("kind") == pymupdf.LINK_GOTO]
+        tar += sorted(ls, key=lambda l: (l["from"].x0 > doc[ini].rect.width / 2, round(l["from"].y0)))
+        ini += 1
+    errados = 0
+    for l, (titulo, _) in zip(tar, alvos):
+        hits = doc[l["page"]].search_for(titulo[:40])
+        if not hits or min(abs(h.y0 - l["to"].y) for h in hits) > 90:
+            errados += 1
+            problemas.append(f"tarefas: '{titulo[:40]}' não está onde o link leva (pág {l['page'] + 1})")
+    print(f"tarefas: {len(tar)} links, {errados} fora do lugar")
+
     links = []
-    for pno in range(1, 10):
+    for pno in range(ini, ini + 10):
         ls = [l for l in doc[pno].get_links() if l.get("kind") == pymupdf.LINK_GOTO]
         links += sorted(ls, key=lambda l: (round(l["from"].y0), l["from"].x0))
         if len(links) >= len(titulos):

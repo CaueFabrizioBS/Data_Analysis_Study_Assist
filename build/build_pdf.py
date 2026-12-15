@@ -346,6 +346,47 @@ def metodos_html(chapters, chapters_by_cap, toc):
     return "".join(parts)
 
 
+def tarefas():
+    return yaml.safe_load((DATA / "tarefas.yaml").read_text(encoding="utf-8"))
+
+
+def alvo_tarefa(ref, toc):
+    """'3.3/isin' -> (título, âncora) da seção do 3.3 que começa com 'isin'."""
+    if "/" not in ref:
+        return next((t, a) for _, t, a in toc if a == ref)
+    cap, ini = ref.split("/", 1)
+    for _, t, a in toc:
+        if a.startswith(f"c{cap.replace('.', '-')}-s") and t.startswith(ini):
+            return t, a
+    sys.exit(f"tarefas.yaml: não achei a seção '{ref}'")
+
+
+def alvos_tarefas(toc):
+    """Todos os links do índice de tarefas, na ordem em que aparecem."""
+    return [alvo_tarefa(r, toc) for g in tarefas() for t in g["tarefas"]
+            for r in [t[2]] + ([t[3][1]] if len(t) > 3 else [])]
+
+
+def tarefas_html(toc):
+    def link(ref):
+        return f'<a class="tp" href="#{alvo_tarefa(ref, toc)[1]}">&nbsp;</a>'
+
+    parts = ['<section class="tarefas" id="tarefas"><h1>Quero...</h1>'
+             '<p class="lead">Ache pela tarefa, e não pelo nome do assunto. O número é a página: clique para ir. '
+             'A etiqueta <b class="sqlt">SQL</b> mostra como fazer a mesma coisa no banco.</p><div class="tcols">']
+    for n, g in enumerate(tarefas(), 1):
+        num = "" if g["cor"] == "vermelho" else f"{n}. "
+        ic = didatico.render_mini(f':{g["icone"]}:')
+        parts.append(f'<div class="tg {g["cor"]}"><h2>{ic}{num}{html.escape(g["grupo"])}</h2>')
+        for t in g["tarefas"]:
+            s = ""
+            if len(t) > 3:
+                s = f'<div class="tl s"><span><b class="sqlt">SQL</b> <code>{html.escape(t[3][0])}</code></span>{link(t[3][1])}</div>'
+            parts.append(f'<div class="ti"><div class="tl"><span>{html.escape(t[0])} <code>{html.escape(t[1])}</code></span>{link(t[2])}</div>{s}</div>')
+        parts.append("</div>")
+    return "".join(parts) + "</div></section>"
+
+
 # ------------------------------------------------------------------ html
 def build_html():
     chapters = read_chapters()
@@ -380,14 +421,15 @@ def build_html():
         "<h1>Guia de Estudos</h1>"
         '<p class="sub">Python, pandas, estatística, SQL e métricas de negócio.<br>'
         "Reorganizado a partir das anotações dos sprints, com dicionários de fórmulas, siglas, métodos e SQL no fim.</p>"
-        '<p class="how">Clique em qualquer item do sumário para ir ao assunto. '
+        '<p class="how">Sabe o que quer fazer, mas não o nome do assunto? Comece pelo índice <b>Quero...</b>, na próxima página. '
+        'Se sabe o nome, use o sumário. '
         'Em todas as páginas, o botão <b>Sumário</b> no canto de cima leva de volta.</p></section>'
     )
     toc_html = '<section class="tocpage" id="sumario"><h1>Sumário</h1>' + "".join(toc_items) + "</section>"
     doc = (
         '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
         f"<title>Guia de Estudos · Análise de Dados</title><style>{CSS}</style></head><body>"
-        + cover + toc_html + "".join(body) + "</body></html>"
+        + cover + tarefas_html(toc) + toc_html + "".join(body) + "</body></html>"
     )
     return doc, toc
 
@@ -415,7 +457,23 @@ def postprocess(pdf_path: Path, toc, out_path: Path):
     toc_pages = []
     anchor_page = {}
     found = 0
-    for pno in range(1, len(doc)):
+
+    # índice de tarefas (antes do sumário): escreve a página em cada link
+    interno = (pymupdf.LINK_GOTO, pymupdf.LINK_NAMED)
+    n_tar, vistos, ini = len(alvos_tarefas(toc)), 0, 1
+    while vistos < n_tar:
+        page = doc[ini]
+        for l in [l for l in page.get_links() if l.get("kind") in interno]:
+            r, num = l["from"], str(l["page"] + 1)
+            w = pymupdf.Font(fontfile=SEGOE_B).text_length(num, fontsize=8.5)
+            page.insert_text((r.x1 - w - 1, r.y0 + (r.height + 6) / 2), num, fontsize=8.5, fontname="segoeb",
+                             fontfile=SEGOE_B, color=(0.15, 0.39, 0.92))
+            vistos += 1
+        ini += 1
+    if vistos != n_tar:
+        print(f"! tarefas: {vistos} links para {n_tar}", file=sys.stderr)
+
+    for pno in range(ini, len(doc)):
         n = sum(1 for l in doc[pno].get_links() if l.get("kind") in (pymupdf.LINK_GOTO, pymupdf.LINK_NAMED))
         if n:
             toc_pages.append(pno)
@@ -488,7 +546,7 @@ def postprocess(pdf_path: Path, toc, out_path: Path):
                                 color=(0.55, 0.58, 0.65), align=pymupdf.TEXT_ALIGN_RIGHT)
 
     # marcadores (painel lateral do leitor de PDF)
-    outline = [[1, "Sumário", first_toc + 1]]
+    outline = [[1, "Quero... (índice de tarefas)", 2], [1, "Sumário", first_toc + 1]]
     for lvl, title, anchor in toc:
         if anchor in anchor_page:
             outline.append([lvl, title, anchor_page[anchor] + 1])
