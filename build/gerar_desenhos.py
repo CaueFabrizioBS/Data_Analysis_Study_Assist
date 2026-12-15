@@ -1035,6 +1035,52 @@ for i, (a, b, c) in enumerate((("Ana", "8", "A"), ("Bia", "6", "B"))):
     s += cel(315, 158 + i * 24, 52, a, "#f0fdf4") + cel(367, 158 + i * 24, 44, b, "#eef4ff") + cel(411, 158 + i * 24, 50, c, "#fff3c4")
 files["concat-merge"] = svg("0 0 516 212", 450, s)
 
+# ---------- 65. pastas como árvore (5.1)
+def pasta(x, y, nome, c=Y, f="#fffbea", w=96):
+    return f'<path d="M{x} {y + 6} q0 -6 6 -6 h22 l7 7 h{w - 41} q6 0 6 6 v21 q0 6 -6 6 h-{w - 12} q-6 0 -6 -6 z" fill="{f}" stroke="{c}" stroke-width="2.5" stroke-linejoin="round"/>' + t(x + w / 2, y + 28, nome, K, 15, "middle")
+s = traco("M250 48 V66 M122 84 V66 H378 V84 M378 124 V142 M320 160 V142 H436 V160", "#9aa3b2", 2.2)
+s += pasta(202, 8, "home (~)") + pasta(74, 84, "fotos") + pasta(330, 84, "projeto", G, "#d9f5e0") + pasta(272, 160, "dados") + pasta(388, 160, "graficos")
+s += f'<path d="M440 92 q0 -9 9 -9 q9 0 9 9 q0 7 -9 16 q-9 -9 -9 -16 z" fill="{R}"/><circle cx="449" cy="92" r="3.2" fill="#fff"/>' + t(464, 98, "você está aqui", R, 14)
+s += traco("M346 80 C340 58 326 40 306 32 M316 30 l-11 1 6 10", B) + t(348, 50, "cd ..", B, 17)
+s += traco("M332 110 C292 116 284 134 290 152 M283 144 l8 9 6 -11", P) + t(212, 140, "cd dados", P, 17)
+files["arvore-pastas"] = svg("0 0 560 210", 480, s)
+
+# ---------- 66. > e >> (5.1)
+def folha(x, y, linhas, c=K):
+    o = ret(x, y, 112, 92, c, "#fff", 5, 2.5) + "".join(f'<circle cx="{x + 9}" cy="{y + 16 + k * 20}" r="2.5" fill="none" stroke="#9aa3b2" stroke-width="1.5"/>' for k in range(4))
+    for k, (a, cor) in enumerate(linhas):
+        o += traco(f"M{x + 18} {y + 27 + k * 22} h84", "#dfe5ee", 1.5) + t(x + 22, y + 23 + k * 22, a, cor, 15)
+    return o
+s = ""
+for x, op, c, nota, depois in ((0, "&gt;", R, "apaga e escreve", (("fim", R),)), (268, "&gt;&gt;", G, "escreve embaixo", (("leite 5", K), ("pão 8", K), ("fim", G)))):
+    s += t(x + 126, 18, f'echo "fim" {op} vendas.txt', c, 17, "middle")
+    s += folha(x + 4, 30, (("leite 5", K), ("pão 8", K))) + flecha(x + 120, 76, x + 136, c) + folha(x + 142, 30, depois, c)
+    s += t(x + 198, 142, nota, c, 15, "middle") + t(x + 60, 142, "antes", "#8b94a3", 14, "middle")
+files["seta-arquivo"] = svg("0 0 526 152", 490, s)
+
+# ---------- 67. pipe como linha de montagem (5.1)
+s = traco("M6 118 H514", K, 3) + "".join(f'<circle cx="{x}" cy="127" r="7" fill="none" stroke="{K}" stroke-width="2.2"/>' for x in range(24, 514, 59))
+for x, nome, oq, c, n in ((56, "cat texto.txt", "solta tudo", B, 6), (224, 'grep "python"', "só com python", P, 4), (392, "head -3", "só as 3 primeiras", G, 3)):
+    s += ret(x - 42, 34, 104, 56, c, "#f4f8ff", 10, 2.5) + t(x + 10, 58, nome, c, 15, "middle") + t(x + 10, 78, oq, K, 13, "middle")
+    s += traco(f"M{x - 4} 92 v8 h28 v-8", c, 2.5)
+    for k in range(n):
+        s += f'<rect x="{x + 70}" y="{112 - k * 8}" width="38" height="5" rx="2" fill="{c}"/>'
+    s += t(x + 89, 160, f"{n} linhas", c, 14, "middle")
+for x in (149, 317):
+    s += t(x, 30, "|", R, 24, "middle")
+files["pipe-montagem"] = svg("0 0 520 170", 480, s)
+
+# ---------- 68. caixas de ferramentas (5.2)
+def caixaf(x, nome, c, f, libs):
+    o = traco(f"M{x + 70} 46 v-12 q0 -8 8 -8 h54 q8 0 8 8 v12", K, 4) + ret(x, 46, 210, 92, c, f, 10, 3) + traco(f"M{x} 72 h210", c, 2.5) + ret(x + 95, 39, 20, 13, K, "#fff", 3, 2)
+    o += t(x + 12, 64, nome, c, 15) + t(x + 198, 64, ".venv", "#6b7585", 14, "end")
+    for k, (l, v, nova) in enumerate(libs):
+        o += ret(x + 10 + k * 98, 88, 92, 40, R if nova else c, "#fff", 6, 2) + t(x + 56 + k * 98, 105, l, K, 14, "middle") + t(x + 56 + k * 98, 122, v, R if nova else K, 14, "middle")
+    return o
+s = caixaf(10, "projeto_vendas", B, "#eef4ff", (("pandas", "1.5", 0), ("streamlit", "1.12", 0))) + caixaf(290, "projeto_coortes", G, "#f0fdf4", (("pandas", "3.0 (novo)", 1), ("seaborn", "0.13", 0)))
+s += t(115, 160, "continua funcionando", B, 15, "middle") + t(395, 160, "atualizou só aqui", R, 15, "middle")
+files["caixas-venv"] = svg("0 0 510 170", 470, s)
+
 for name, content in files.items():
     (OUT / f"{name}.svg").write_text(content, encoding="utf-8")
 print(", ".join(sorted(files)))

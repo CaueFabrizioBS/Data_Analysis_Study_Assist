@@ -2914,6 +2914,10 @@ comando  opções (flags)  argumento
 
 ## Navegar
 
+```desenho arvore-pastas
+As pastas são uma árvore. cd nome desce para uma pasta; cd .. sobe um nível.
+```
+
 | Comando | Significa | Faz |
 |---|---|---|
 | `pwd` | *print working directory* | Mostra onde você está |
@@ -2924,9 +2928,8 @@ comando  opções (flags)  argumento
 | `cd ..` | | Sobe um nível |
 | `cd ~` | | Vai para o home |
 
-> [!corrigido]
-> No caderno ficou: "pwd = print working disk", "cd = change disk".
-> O certo: *print working **directory*** e *change **directory***.
+> [!erro] Erro comum: ler o D como disk
+> Em `pwd` e `cd`, o D é de ***directory***, que quer dizer pasta. `cd` troca de **pasta**, e não de disco.
 
 > [!def] Caminho relativo × absoluto
 > - Relativo, a partir de onde você está: `cd ./intro_to_ml/`. O `.` é a pasta atual, o `..` é a pasta de cima.
@@ -2954,6 +2957,10 @@ Opções úteis: `-v` (*verbose*) mostra o que foi feito; `-i` pergunta antes (r
 > O que o `rm` apaga não volta. Use `-i` quando tiver dúvida, principalmente com `-r` e coringas.
 
 ## Ver e escrever conteúdo
+
+```desenho seta-arquivo
+Um > arranca o que estava escrito e começa de novo. Dois >> escrevem na linha de baixo.
+```
 
 | Comando | Faz |
 |---|---|
@@ -3000,6 +3007,10 @@ grep -l "buy" *            # só o nome dos arquivos que têm
 
 O `|` manda a **saída** de um comando como **entrada** do próximo:
 
+```desenho pipe-montagem
+Cada comando recebe o que o anterior soltou, faz a sua parte e passa adiante.
+```
+
 ```bash
 cat super_text_file.txt | grep "python" | head -3
 history | grep "cat"
@@ -3038,8 +3049,31 @@ import os
 os.environ.get("MY_V")     # None se não existir
 ```
 
-> [!dica] Por que isso importa
+## No Windows: o que muda no PowerShell :terminal:
+
+`pwd`, `cd`, `mkdir`, `cat`, `cp`, `mv` e `history` funcionam igual. O resto muda de nome:
+
+| Linux / macOS | PowerShell |
+|---|---|
+| `ls -a` | `ls -Force` |
+| `touch notas.txt` | `New-Item notas.txt` |
+| `rm -r pasta` | `rm -Recurse pasta` |
+| `head -n 2 arq` / `tail -n 2 arq` | `cat arq -TotalCount 2` / `cat arq -Tail 2` |
+| `grep "buy" bike.txt` | `Select-String "buy" bike.txt` |
+| `find . -name "*.csv"` | `ls -Recurse -Filter "*.csv"` |
+| `export MY_V="valor"` / `echo $MY_V` | `$env:MY_V = "valor"` / `echo $env:MY_V` |
+
+Se você instalou o Git, o **Git Bash** veio junto e aceita a maioria dos comandos do Linux.
+
+> [!dica] Por que variável de ambiente importa
 > Senhas e chaves de API vão em variáveis de ambiente, nunca escritas no código que vai para o GitHub.
+
+> [!teste] Teste rápido
+> 1. Você está em `projeto/dados` e quer ir para `projeto/graficos`. Qual comando?
+>
+> 2. `vendas.txt` tem 100 linhas. O que sobra depois de `echo "fim" > vendas.txt`?
+>
+> *Respostas: 1) `cd ../graficos`: o `..` sobe para `projeto`, e depois você desce para `graficos`. 2) Só a palavra "fim". Para acrescentar no final, era `>>`.*
 
 
 # ===== 5.2-ambiente-e-ide =====
@@ -3056,17 +3090,39 @@ fontes: ["52 Ambiente de programação", "55 Ambiente de programação individua
 
 Cada projeto precisa de versões específicas de bibliotecas. Um **ambiente virtual** é uma instalação isolada do Python com só os pacotes daquele projeto. Assim, atualizar o pandas num projeto não quebra outro.
 
+```desenho caixas-venv
+Cada projeto tem a sua caixa de ferramentas. Trocar o pandas de uma não mexe na outra.
+```
+
 Os seus projetos usam `venv` (pasta `.venv` ou `venv` dentro do projeto). O curso também mostra o **conda**.
 
 | Tarefa | venv + pip | conda |
 |---|---|---|
 | Criar | `python -m venv .venv` | `conda create --name myenv python=3.9` |
 | Ativar | `.venv\Scripts\activate` (Windows) / `source .venv/bin/activate` | `conda activate myenv` |
-| Instalar | `pip install pandas` | `conda install -n myenv scipy=0.15.0` |
+| Instalar | `pip install pandas` | `conda install -n myenv pandas` |
 | Exportar | `pip freeze > requirements.txt` | `conda env export > ENV.yml` |
 | Recriar | `pip install -r requirements.txt` | `conda env create --file ENV.yml` |
 
 Exporte e recrie sempre com o **mesmo arquivo**: `requirements.txt` no pip, `ENV.yml` no conda. O `ENV.yml` já guarda o nome do ambiente, por isso o `conda env create` não precisa de `--name`.
+
+## Projeto novo, passo a passo
+
+No terminal do Windows:
+
+```bash
+mkdir meu_projeto
+cd meu_projeto
+python -m venv .venv              # 1. cria a caixa
+.venv\Scripts\activate            # 2. abre a caixa: aparece (.venv) no começo da linha
+pip install pandas matplotlib     # 3. põe as ferramentas dentro
+pip freeze > requirements.txt     # 4. anota o que tem na caixa
+```
+
+Nos outros dias, basta o passo 2. Se o PowerShell reclamar de "execução de scripts", abra o `cmd` e rode a mesma linha.
+
+> [!erro] Erro comum: instalar com a caixa fechada
+> Sem o `(.venv)` no começo da linha, o `pip install` põe o pacote no Python do computador, e não no projeto. Depois vem o `ModuleNotFoundError` "mas eu instalei!". Ative primeiro, instale depois.
 
 ## requirements.txt
 
@@ -3080,6 +3136,8 @@ streamlit==1.12.2
 
 Quem clonar o projeto roda um comando e tem o mesmo ambiente. Todo projeto entregue deve ter um.
 
+A pasta `.venv` **não** vai para o GitHub: é pesada e só funciona no seu computador. Escreva `.venv/` no arquivo `.gitignore`. O que viaja é a lista, e quem baixar remonta a caixa com ela.
+
 ## IDE
 
 IDE (*integrated development environment*) junta editor de código, terminal, depurador, testes e controle de versão num lugar só. O **VS Code** (Microsoft) é o mais usado; tecnicamente é um editor que vira IDE com extensões.
@@ -3087,6 +3145,13 @@ IDE (*integrated development environment*) junta editor de código, terminal, de
 > [!comp] Jupyter × VS Code
 > - Jupyter: explorar dados, ver gráfico e tabela logo abaixo do código, contar a história da análise.
 > - VS Code: scripts `.py`, apps (como o Streamlit do car-market-explorer), projetos com vários arquivos. Ele também abre notebooks.
+
+> [!teste] Teste rápido
+> 1. Um colega baixou o seu projeto e recebeu `ModuleNotFoundError: No module named 'pandas'`. O que ele esqueceu?
+>
+> 2. Por que mandar o `requirements.txt` em vez da pasta `.venv`?
+>
+> *Respostas: 1) Criar e ativar o ambiente dele e rodar `pip install -r requirements.txt`. 2) A lista é um texto pequeno e serve em qualquer computador. A `.venv` é pesada e guarda caminhos do seu.*
 
 
 # ===== 5.4-python-intermediario =====

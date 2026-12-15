@@ -66,6 +66,17 @@ def main(toc=None) -> int:
             problemas.append(f"sumário: '{titulo[:40]}' na pág {link['page'] + 1}, mas o link para {round(y)} pt e o título está em {[round(h.y0) for h in hits][:3]}")
     print(f"sumário: {len(links)} links, {ruins} fora do lugar")
 
+    # o Chrome encolhe o guia INTEIRO se alguma coisa passar da largura da página
+    tam = {}
+    for pno in range(10, min(40, len(doc))):
+        for b in doc[pno].get_text("dict")["blocks"]:
+            for ln in b.get("lines", []):
+                for sp in ln["spans"]:
+                    k = round(sp["size"], 1)
+                    tam[k] = tam.get(k, 0) + len(sp["text"])
+    if sum(v for k, v in tam.items() if 10.3 <= k <= 10.7) < 3000:
+        problemas.append("a letra do texto não está em 10,5 pt: algo passou da largura da página e encolheu tudo")
+
     # 2. siglas que não aparecem no capítulo citado
     caps = capitulos()
     siglas = yaml.safe_load((ROOT / "data" / "siglas.yaml").read_text(encoding="utf-8"))

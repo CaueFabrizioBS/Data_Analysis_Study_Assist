@@ -187,3 +187,19 @@
   significado: "Grupo A (controle) × grupo B (teste)"
   desc: "Experimento que divide os usuários ao acaso e compara a versão nova (B) com a original (A)."
   caps: ["9.2"]
+- sigla: "ER (diagrama)"
+  significado: "Entidade-Relacionamento"
+  desc: "Mapa das tabelas de um banco e das ligações entre elas."
+  caps: ["7.4"]
+- sigla: "TRIZ"
+  significado: "Teoria da Resolução de Problemas Inventivos (a sigla vem do russo)"
+  desc: "Método para ter ideias abrindo o problema em partes."
+  caps: ["9.1"]
+- sigla: "URL"
+  significado: "Uniform Resource Locator"
+  desc: "O endereço de uma página ou de uma API."
+  caps: ["5.4", "7.1"]
+- sigla: "UTC"
+  significado: "Tempo Universal Coordenado"
+  desc: "O fuso de referência do mundo. São Paulo fica 3 horas atrás (2 no antigo horário de verão)."
+  caps: ["3.5"]

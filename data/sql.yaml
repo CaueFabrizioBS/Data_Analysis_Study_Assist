@@ -1,0 +1,52 @@
+# Dicionário de SQL. NÃO é A–Z: segue a tarefa, na ordem em que a consulta é montada.
+# grupo > itens. sig: exemplo curto. uso: para que serve. pandas: o equivalente (opcional).
+
+- grupo: "Escolher e filtrar"
+  itens:
+    - {nome: "SELECT ... FROM", sig: "SELECT name, author FROM books", uso: "Escolhe as colunas e a tabela. `SELECT *` traz todas.", pandas: "df[['name', 'author']]", caps: ["7.2"]}
+    - {nome: "AS", sig: "SELECT COUNT(*) AS cnt", uso: "Dá um apelido à coluna. Não vale no WHERE nem no HAVING.", pandas: "df.rename(columns={'a': 'b'})", caps: ["7.2", "7.3"]}
+    - {nome: "DISTINCT", sig: "SELECT DISTINCT genre FROM books", uso: "Tira as linhas repetidas do resultado.", pandas: "df['genre'].unique()", caps: ["7.2"]}
+    - {nome: "WHERE", sig: "WHERE pages > 700", uso: "Filtra linhas, antes de agrupar.", pandas: "df[df['pages'] > 700]", caps: ["7.2"]}
+    - {nome: "AND / OR / NOT", sig: "WHERE (a = 1 OR a = 2) AND b > 5", uso: "Combina condições. O AND é resolvido antes do OR: use parênteses.", pandas: "&  |  ~", caps: ["7.2"]}
+    - {nome: "IN", sig: "WHERE genre IN ('Humor', 'Fantasy')", uso: "O valor está na lista (ou no resultado de uma subconsulta).", pandas: "df['genre'].isin(lista)", caps: ["7.2", "7.3"]}
+    - {nome: "BETWEEN", sig: "WHERE pages BETWEEN 100 AND 200", uso: "Dentro do intervalo, com os dois limites incluídos.", pandas: "df['pages'].between(100, 200)", caps: ["7.2"]}
+    - {nome: "LIKE / ILIKE", sig: "WHERE name LIKE '%Vampire%'", uso: "Procura um pedaço de texto. `%` = qualquer coisa, `_` = um caractere. ILIKE ignora maiúsculas.", pandas: "df['name']\n  .str.contains('Vampire')", caps: ["7.4"]}
+    - {nome: "IS NULL / IS NOT NULL", sig: "WHERE publisher_id IS NULL", uso: "Acha as células vazias (ou as preenchidas). Nunca use `= NULL`.", pandas: "df['publisher_id'].isna()", caps: ["7.4"]}
+    - {nome: "ORDER BY", sig: "ORDER BY pages DESC, name", uso: "Ordena. Sem DESC, vai do menor para o maior.", pandas: "df.sort_values('pages', ascending=False)", caps: ["7.3"]}
+    - {nome: "LIMIT", sig: "ORDER BY pages DESC LIMIT 5", uso: "Só as primeiras linhas. Com ORDER BY, vira um \"top 5\".", pandas: "df.head(5)", caps: ["7.3"]}
+
+- grupo: "Contar e agrupar"
+  itens:
+    - {nome: "COUNT", sig: "COUNT(*)  ·  COUNT(col)  ·  COUNT(DISTINCT col)", uso: "Todas as linhas · só as não vazias · só os valores diferentes.", pandas: "len(df)  ·  .count()  ·  .nunique()", caps: ["7.2"]}
+    - {nome: "SUM / AVG / MIN / MAX", sig: "SELECT AVG(price) FROM books", uso: "Soma, média, menor e maior. Ignoram NULL.", pandas: ".sum()  ·  .mean()  ·  .min()  ·  .max()", caps: ["7.2"]}
+    - {nome: "GROUP BY", sig: "SELECT author, COUNT(*)\nFROM books\nGROUP BY author", uso: "Faz a conta para cada grupo. Toda coluna solta do SELECT entra aqui.", pandas: "df.groupby('author').size()", caps: ["7.3"]}
+    - {nome: "HAVING", sig: "GROUP BY author\nHAVING COUNT(*) > 1", uso: "Filtra grupos, depois de agrupar.", pandas: "total = df.groupby('author').size()\ntotal[total > 1]", caps: ["7.3"]}
+
+- grupo: "Juntar tabelas"
+  itens:
+    - {nome: "INNER JOIN", sig: "FROM books AS b\nJOIN author AS a\nON a.author_id = b.author_id", uso: "Só as linhas que têm par nas duas tabelas.", pandas: "b.merge(a, on='author_id')", caps: ["7.4"]}
+    - {nome: "LEFT JOIN", sig: "FROM author AS a\nLEFT JOIN books AS b\nON b.author_id = a.author_id", uso: "Todas da esquerda; quem não tem par vem com NULL.", pandas: "a.merge(b, on='author_id', how='left')", caps: ["7.4"]}
+    - {nome: "UNION / UNION ALL", sig: "SELECT name FROM a\nUNION ALL\nSELECT name FROM b", uso: "Empilha resultados. UNION tira os repetidos; UNION ALL mantém tudo.", pandas: "pd.concat([a, b])", caps: ["7.4"]}
+    - {nome: "Subconsulta", sig: "WHERE pages > (SELECT AVG(pages) FROM books)", uso: "Uma consulta dentro de outra. Leia de dentro para fora.", pandas: "df[df['pages'] > df['pages'].mean()]", caps: ["7.3"]}
+
+- grupo: "Transformar valores"
+  itens:
+    - {nome: "CASE WHEN", sig: "CASE WHEN pages >= 500\n     THEN 'longo'\n     ELSE 'curto' END", uso: "O if / elif / else do SQL. Para no primeiro WHEN verdadeiro.", pandas: "df['pages'].apply(funcao)", caps: ["7.4"]}
+    - {nome: "COALESCE", sig: "COALESCE(desconto, 0)", uso: "O primeiro valor que não é NULL. Serve para trocar vazio por outro valor.", pandas: "df['desconto'].fillna(0)", caps: ["7.4"]}
+    - {nome: "CAST / ::", sig: "CAST(rating AS real)  ·  rating::real", uso: "Converte o tipo, só naquela consulta.", pandas: "df['rating'].astype('float')", caps: ["7.2"]}
+    - {nome: "ROUND / ABS", sig: "ROUND(price::numeric, 1)  ·  ABS(x)", uso: "Arredonda · tira o sinal de menos.", pandas: ".round(1)  ·  .abs()", caps: ["7.2"]}
+    - {nome: "||", sig: "name || ' ' || surname", uso: "Gruda textos.", pandas: "df['name'] + ' ' + df['surname']", caps: ["7.2"]}
+
+- grupo: "Datas"
+  itens:
+    - {nome: "EXTRACT", sig: "EXTRACT(MONTH FROM log_on)", uso: "Tira uma peça da data: o número do mês, do dia, da hora.", pandas: "df['log_on'].dt.month", caps: ["7.3"]}
+    - {nome: "DATE_TRUNC", sig: "DATE_TRUNC('month', log_on)", uso: "Volta para o começo do mês (ou do dia, da semana). Bom para linha do tempo.", pandas: "df['log_on']\n  .dt.to_period('M')", caps: ["7.3"]}
+
+- grupo: "Janelas (OVER)"
+  itens:
+    - {nome: "OVER (PARTITION BY)", sig: "SUM(price) OVER (\n  PARTITION BY author_id)", uso: "Conta por grupo sem juntar as linhas.", pandas: "df.groupby('author_id')['price'].transform('sum')", caps: ["7.3"]}
+    - {nome: "Soma acumulada", sig: "SUM(x) OVER (ORDER BY d\n  ROWS BETWEEN UNBOUNDED\n  PRECEDING AND CURRENT ROW)", uso: "Vai somando linha após linha, na ordem de d.", pandas: "df.sort_values('d')['x'].cumsum()", caps: ["7.3"]}
+    - {nome: "RANK / DENSE_RANK", sig: "RANK() OVER (ORDER BY price DESC)", uso: "Posição. No empate, RANK pula a próxima (1, 1, 3); DENSE_RANK não (1, 1, 2).", pandas: "df['price'].rank(\n  method='min',\n  ascending=False)", caps: ["7.3"]}
+    - {nome: "ROW_NUMBER", sig: "ROW_NUMBER() OVER (\n  PARTITION BY user_id\n  ORDER BY d)", uso: "Numera as linhas sem empate. Bom para pegar a 1ª compra de cada um.", pandas: "(df.sort_values('d')\n   .groupby('user_id')\n   .cumcount() + 1)", caps: ["7.3"]}
+    - {nome: "NTILE", sig: "NTILE(4) OVER (ORDER BY price)", uso: "Divide em faixas com a mesma quantidade de linhas.", pandas: "pd.qcut(df['price'], 4)\n# parecido", caps: ["7.3"]}
+    - {nome: "LAG / LEAD", sig: "LAG(receita) OVER (ORDER BY mes)", uso: "O valor da linha anterior · da próxima. Bom para variação mês a mês.", pandas: "df['receita'].shift(1)  ·  .shift(-1)", caps: ["7.3"]}

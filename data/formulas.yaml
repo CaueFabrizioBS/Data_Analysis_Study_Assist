@@ -58,7 +58,7 @@
   caps: ["4.1"]
 
 - nome: Desvio padrão (σ)
-  formula: "σ = √( Σ (xᵢ − μ)² // n )"
+  formula: "σ = √( Σ (xᵢ − μ)² ÷ n )"
   legenda: "Raiz da variância; volta para a unidade original. `np.std` divide por n; `pandas.std()` divide por n − 1."
   caps: ["4.1"]
 

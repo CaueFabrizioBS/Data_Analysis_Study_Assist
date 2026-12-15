@@ -2,7 +2,7 @@
 
 Três partes:
 
-1. **Guia em PDF** (`Guia_de_Estudos_DA.pdf`): sumário clicável, botão "↑ Sumário" em todas as páginas, capítulos por sprint, dicionário de fórmulas e de siglas (A–Z).
+1. **Guia em PDF** (`Guia_de_Estudos_DA.pdf`): sumário clicável, botão "↑ Sumário" em todas as páginas, capítulos por sprint, dicionários de fórmulas, siglas e métodos (A–Z) e de SQL (por tarefa).
 2. **Treino de código** (`treino/`): exercícios curtos de programação tirados dos capítulos, feitos no VS Code e conferidos na hora, sem internet e sem Claude.
 
    ```powershell

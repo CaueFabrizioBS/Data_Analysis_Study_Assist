@@ -181,7 +181,8 @@ def chapter_html(ch, toc):
     def h2(m):
         n = len(sections) + 1
         sid = f'{ch["id"]}-s{n}'
-        title = re.sub(r"<.*?>", "", m.group(1))
+        # tira o ícone inteiro (há desenhos com texto dentro, como "x=5") e depois as tags
+        title = re.sub(r"<.*?>", "", re.sub(r"<svg.*?</svg>", "", m.group(1), flags=re.S)).strip()
         sections.append((title, sid))
         return f'<h2 id="{sid}">{m.group(1)}</h2>'
 
@@ -231,24 +232,26 @@ def formulas_html(chapters_by_cap, toc):
     toc.append((1, "Dicionário de fórmulas", "formulas"))
     parts = ['<section class="dict" id="formulas"><div class="tag">Consulta rápida</div>'
              "<h1>Dicionário de fórmulas</h1>"
-             '<p class="lead">Em ordem alfabética. O número no fim de cada fórmula leva ao capítulo onde ela é explicada.</p>']
+             '<p class="lead">Em ordem alfabética. O número ao lado do nome leva ao capítulo onde ela é explicada.</p>']
     current = None
     for it in items:
         L = letter_of(it["nome"])
+        let = "<span></span>"
         if L != current:
             current = L
             lid = f"f-{L}"
-            parts.append(f'<h2 class="letter" id="{lid}">{L}</h2>')
+            let = f'<span class="let" id="{lid}">{L}</span>'
             toc.append((3, L, lid))
         refs = ", ".join(chapter_link(r, chapters_by_cap) for r in it.get("caps", []))
         exprs = "".join(formula_html(e) for e in it["formula"].strip().split("\n"))
+        # expressão comprida não cabe em meia largura: a caixa vai embaixo do nome
+        larga = " larga" if max(len(re.sub(r"//.*", "", e)) for e in it["formula"].split("\n")) > 40 else ""
         leg = ""
         if it.get("legenda"):
             leg = '<div class="legenda">' + md(it["legenda"]) + "</div>"
         parts.append(
-            f'<div class="fitem"><div class="fhead"><span class="fname">{html.escape(it["nome"])}</span>'
-            f'<span class="fref">{refs}</span></div>'
-            f'<div class="formula-box small">{exprs}</div>{leg}</div>'
+            f'<div class="frow">{let}<div class="fitem{larga}"><div><div class="fname">{html.escape(it["nome"])} <span class="fref">{refs}</span></div>{leg}</div>'
+            f'<div class="formula-box small">{exprs}</div></div></div>'
         )
     parts.append("</section>")
     return "".join(parts)
@@ -261,25 +264,46 @@ def siglas_html(chapters_by_cap, toc):
     toc.append((1, "Dicionário de siglas", "siglas"))
     parts = ['<section class="dict" id="siglas"><div class="tag">Consulta rápida</div>'
              "<h1>Dicionário de siglas</h1>"
-             '<p class="lead">Só o significado. A explicação completa está no capítulo indicado.</p>']
+             '<p class="lead">Só o significado. A explicação completa está no capítulo indicado.</p><table class="siglas">']
     current = None
     for it in items:
         L = letter_of(it["sigla"])
+        let = ""
         if L != current:
-            if current is not None:
-                parts.append("</table>")
             current = L
             lid = f"s-{L}"
-            parts.append(f'<h2 class="letter" id="{lid}">{L}</h2><table class="siglas">')
+            let = f'<span class="let" id="{lid}">{L}</span>'
             toc.append((3, L, lid))
         refs = ", ".join(chapter_link(r, chapters_by_cap) for r in it.get("caps", []))
         parts.append(
-            f'<tr><td class="sg">{html.escape(it["sigla"])}</td>'
+            f'<tr{" class=nova" if let else ""}><td class="letc">{let}</td><td class="sg">{html.escape(it["sigla"])}</td>'
             f'<td><b>{html.escape(it["significado"])}</b>'
             f'{"<br><span class=desc>" + html.escape(it["desc"]) + "</span>" if it.get("desc") else ""}</td>'
             f'<td class="fref">{refs}</td></tr>'
         )
-    if current is not None:
+    parts.append("</table></section>")
+    return "".join(parts)
+
+
+def sql_html(chapters_by_cap, toc):
+    """Por tarefa, não por letra: é a ordem em que se monta uma consulta."""
+    grupos = yaml.safe_load((DATA / "sql.yaml").read_text(encoding="utf-8"))
+    toc.append((1, "Dicionário de SQL", "sql"))
+    parts = ['<section class="dict" id="sql"><div class="tag">Consulta rápida</div>'
+             "<h1>Dicionário de SQL</h1>"
+             '<p class="lead">Separado por tarefa, na ordem em que você monta uma consulta. '
+             "À esquerda o SQL, à direita o mesmo em pandas.</p>"]
+    for n, g in enumerate(grupos, 1):
+        toc.append((3, g["grupo"], f"sql{n}"))
+        parts.append(f'<h2 id="sql{n}">{html.escape(g["grupo"])}</h2><table class="metodos sqld">')
+        for it in g["itens"]:
+            refs = ", ".join(chapter_link(r, chapters_by_cap) for r in it["caps"])
+            parts.append(
+                f'<tr><td><span class="mname">{html.escape(it["nome"])}</span> <span class="fref">{refs}</span>'
+                f'<div class="desc">{md(it["uso"])[3:-4]}</div></td>'
+                f'<td><code class="msig">{html.escape(it["sig"])}</code></td>'
+                f'<td><code class="msig pd">{html.escape(it["pandas"])}</code></td></tr>'
+            )
         parts.append("</table>")
     parts.append("</section>")
     return "".join(parts)
@@ -293,16 +317,16 @@ def metodos_html(chapters, chapters_by_cap, toc):
     parts = ['<section class="dict" id="metodos"><div class="tag">Consulta rápida</div>'
              "<h1>Dicionário de métodos</h1>"
              '<p class="lead">A chamada com os parâmetros mais usados (não todos) e, embaixo, para que serve. '
-             "Os números à direita levam aos capítulos onde o método aparece.</p>"]
+             "Os números à direita levam aos capítulos onde o método aparece.</p>"
+             '<table class="metodos">']
     current = None
     for it in items:
         L = letter_of(it["nome"])
+        let = ""
         if L != current:
-            if current is not None:
-                parts.append("</table>")
             current = L
             lid = f"m-{L}"
-            parts.append(f'<h2 class="letter" id="{lid}">{L}</h2><table class="metodos">')
+            let = f'<span class="let" id="{lid}">{L}</span>'
             toc.append((3, L, lid))
         if "busca" in it:
             needles = [it["busca"]]
@@ -312,15 +336,13 @@ def metodos_html(chapters, chapters_by_cap, toc):
         caps = it.get("caps") or [c["cap"] for c in chapters if any(n in c["body"] for n in needles)][:4]
         refs = ", ".join(chapter_link(r, chapters_by_cap) for r in caps)
         parts.append(
-            f'<tr><td><div class="mhead"><span class="mname">{html.escape(it["nome"])}</span>'
+            f'<tr{" class=nova" if let else ""}><td class="letc">{let}</td><td><div class="mhead"><span class="mname">{html.escape(it["nome"])}</span>'
             f'<span class="mlib">{html.escape(it.get("lib", ""))}</span></div>'
             f'<code class="msig">{html.escape(it["sig"])}</code>'
             f'<div class="desc">{md(it["uso"])[3:-4]}</div></td>'
             f'<td class="fref">{refs}</td></tr>'
         )
-    if current is not None:
-        parts.append("</table>")
-    parts.append("</section>")
+    parts.append("</table></section>")
     return "".join(parts)
 
 
@@ -340,6 +362,7 @@ def build_html():
     body.append(formulas_html(by_cap, toc))
     body.append(siglas_html(by_cap, toc))
     body.append(metodos_html(chapters, by_cap, toc))
+    body.append(sql_html(by_cap, toc))
 
     # sumário: sprint e capítulo sempre; seções (nível 3) dos capítulos também,
     # letras dos dicionários não (ficam só nos marcadores do PDF)
@@ -356,7 +379,7 @@ def build_html():
         '<section class="cover"><div class="tag">TripleTen · Analista de Dados</div>'
         "<h1>Guia de Estudos</h1>"
         '<p class="sub">Python, pandas, estatística, SQL e métricas de negócio.<br>'
-        "Reorganizado a partir das anotações dos sprints, com dicionários de fórmulas, siglas e métodos no fim.</p>"
+        "Reorganizado a partir das anotações dos sprints, com dicionários de fórmulas, siglas, métodos e SQL no fim.</p>"
         '<p class="how">Clique em qualquer item do sumário para ir ao assunto. '
         'Em todas as páginas, o botão <b>Sumário</b> no canto de cima leva de volta.</p></section>'
     )
