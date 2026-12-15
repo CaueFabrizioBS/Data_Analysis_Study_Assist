@@ -93,6 +93,8 @@ def no_hyphen_break(h: str) -> str:
     """No código em linha, pedaços com hífen (--file, -r) não quebram no meio;
     a linha só quebra nos espaços. Blocos <pre> ficam como estão."""
     def code(m):
+        if 'class="nw"' in m.group(1):   # texto de card passa por md() duas vezes
+            return m.group(0)
         parts = re.split(r"( )", m.group(1))
         return "<code>" + "".join(f'<span class="nw">{p}</span>' if "-" in p else p for p in parts) + "</code>"
 

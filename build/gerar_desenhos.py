@@ -528,6 +528,96 @@ s += t(20, 188, "9 acessos na semana, mas só 4 pessoas: WAU = 4. DAU médio = 9
 s += t(430, 60, "grude =", P, 14) + t(430, 78, "1,3 ÷ 4", P, 14) + t(430, 96, "≈ 32%", P, 14)
 files["dau-wau-semana"] = svg("0 0 520 200", 470, s)
 
+# ---------- 31. mesma média, desvios diferentes (4.1)
+s = ""
+for k, (nome, c, vals, sd) in enumerate([("pizzaria A", G, [28, 29, 30, 31, 32], "1,4"), ("pizzaria B", R, [10, 20, 30, 40, 50], "14,1")]):
+    y = 62 + k * 84
+    s += t(10, y + 5, nome, c, 15) + f'<path d="M110 {y} H400" stroke="{K}" stroke-width="2"/>'
+    for v in vals:
+        x = 110 + (v - 5) * 5.8
+        s += f'<circle cx="{x:.1f}" cy="{y}" r="7" fill="{c}" fill-opacity=".55" stroke="{c}" stroke-width="1.5"/>'
+        if k or v in (28, 32):
+            s += t(round(x, 1), y + 26, v, K, 13, "middle")
+    s += t(416, y - 2, "desvio padrão", c, 14) + t(416, y + 18, sd + " min", c, 16)
+s += f'<path d="M255 30 V158" stroke="{B}" stroke-width="2" stroke-dasharray="5 5"/>' + t(255, 20, "média das duas: 30 min", B, 15, "middle")
+files["desvio-pizzarias"] = svg("0 0 520 185", 480, s)
+
+# ---------- 32. pódio x casquinha (4.2)
+def podio(x, y, ordem):
+    cs = {"A": B, "B": R, "C": G}
+    o = ""
+    for dx, h, quem in ((0, 16, ordem[1]), (20, 26, ordem[0]), (40, 9, ordem[2])):
+        o += f'<rect x="{x + dx}" y="{y - h}" width="20" height="{h}" fill="#fff" stroke="{K}" stroke-width="1.5"/>'
+        o += t(x + dx + 10, y - h - 5, quem, cs[quem], 16, "middle")
+    return o
+s = t(130, 20, "pódio: a ordem importa", P, 16, "middle")
+for i, o in enumerate(["ABC", "ACB", "BAC", "BCA", "CAB", "CBA"]):
+    s += podio(14 + (i % 3) * 82, 84 + (i // 3) * 64, o)
+s += t(130, 178, "3! = 6 resultados", P, 15, "middle")
+s += f'<path d="M275 14 V182" stroke="#c3c9d4" stroke-width="2" stroke-dasharray="4 5"/>'
+s += t(398, 20, "casquinha: tanto faz", "#b98900", 16, "middle")
+s += f'<path d="M374 108 L398 160 L422 108 z" fill="#fffbea" stroke="{Y}" stroke-width="2.5" stroke-linejoin="round"/>'
+for cx, cy, c, q in ((384, 94, B, "A"), (412, 94, R, "B"), (398, 68, G, "C")):
+    s += f'<circle cx="{cx}" cy="{cy}" r="16" fill="#fff" stroke="{c}" stroke-width="2.5"/>' + t(cx, cy + 6, q, c, 15, "middle")
+s += t(398, 178, "1 combinação", "#b98900", 15, "middle")
+files["podio-casquinha"] = svg("0 0 520 190", 480, s)
+
+# ---------- 33. a colher e a panela (4.3)
+_r = random.Random(7)
+s = f'<path d="M30 66 V140 q0 26 26 26 H194 q26 0 26 -26 V66" fill="#fff7ed" stroke="{K}" stroke-width="3"/>'
+s += f'<ellipse cx="125" cy="66" rx="95" ry="17" fill="#ffedd5" stroke="{K}" stroke-width="3"/>'
+s += f'<path d="M30 90 h-14 v18 h14 M220 90 h14 v18 h-14" fill="none" stroke="{K}" stroke-width="3"/>'
+for i in range(30):
+    s += f'<circle cx="{46 + (i % 10) * 17.5 + _r.uniform(-4, 4):.1f}" cy="{100 + (i // 10) * 22 + _r.uniform(-4, 4):.1f}" r="4.5" fill="{[G, R, Y][(i + i // 10) % 3]}"/>'
+s += t(125, 190, "população: a panela inteira", K, 15, "middle")
+s += f'<path d="M240 70 h56" stroke="{P}" stroke-width="2.5"/><path d="M289 63 l9 7 -9 7" fill="none" stroke="{P}" stroke-width="2.5"/>' + t(268, 56, "sorteia", P, 14, "middle")
+s += f'<path d="M388 72 L498 34" stroke="{K}" stroke-width="5" stroke-linecap="round"/><ellipse cx="352" cy="82" rx="40" ry="22" fill="#ffedd5" stroke="{K}" stroke-width="3"/>'
+for cx, cy, c in ((332, 78, G), (350, 90, R), (368, 78, Y), (348, 72, G), (372, 90, R), (332, 92, Y)):
+    s += f'<circle cx="{cx}" cy="{cy}" r="4.5" fill="{c}"/>'
+s += t(385, 132, "amostra: uma colher", K, 15, "middle")
+s += t(385, 160, "mesma mistura da panela", G, 14, "middle") + t(385, 178, "= representativa", G, 14, "middle")
+files["sopa-amostra"] = svg("0 0 520 200", 480, s)
+
+# ---------- 34. TCL com sorteio de verdade (4.3)
+_r = random.Random(4)
+pop = [_r.expovariate(1 / 10) for _ in range(20000)]
+medias = [sum(_r.choices(pop, k=40)) / 40 for _ in range(4000)]
+def barras(x0, larg, dados, lo, hi, n, c, fundo):
+    cont = [0] * n
+    for v in dados:
+        i = int((v - lo) / (hi - lo) * n)
+        if 0 <= i < n:
+            cont[i] += 1
+    w, o = larg / n, ""
+    for i, q in enumerate(cont):
+        h = q / max(cont) * 100
+        o += f'<rect x="{x0 + i * w:.1f}" y="{150 - h:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{fundo}" stroke="{c}" stroke-width="1.5"/>'
+    return o + f'<path d="M{x0 - 4} 150 h{larg + 8}" stroke="{K}" stroke-width="2"/>'
+s = barras(20, 170, pop, 0, 50, 14, B, "#eef4ff") + barras(336, 170, medias, 4, 16, 17, G, "#f0fdf4")
+s += t(105, 24, "os dados: tortos", B, 16, "middle") + t(421, 24, "as médias: um sino", G, 16, "middle")
+s += f'<path d="M204 100 h114" stroke="{P}" stroke-width="2.5"/><path d="M310 93 l9 7 -9 7" fill="none" stroke="{P}" stroke-width="2.5"/>'
+s += t(261, 66, "sorteia 40,", P, 14, "middle") + t(261, 84, "tira a média", P, 14, "middle") + t(261, 124, "repete muitas", P, 14, "middle") + t(261, 142, "vezes", P, 14, "middle")
+mx1, mx2 = 20 + 10 / 50 * 170, 336 + (10 - 4) / 12 * 170
+for mx in (mx1, mx2):
+    s += f'<path d="M{mx:.1f} 36 V156" stroke="{R}" stroke-width="2" stroke-dasharray="5 4"/>' + t(round(mx, 1), 172, "média 10", R, 14, "middle")
+files["tcl-medias"] = svg("0 0 520 182", 490, s)
+
+# ---------- 35. 18 caras em 20 (4.3)
+from math import comb
+s = f'<path d="M28 150 H492" stroke="{K}" stroke-width="2"/>'
+for k in range(21):
+    p = comb(20, k) / 2 ** 20
+    x, ext = 34 + k * 22, k <= 2 or k >= 18
+    h = max(p * 620, 2)
+    s += f'<rect x="{x}" y="{150 - h:.1f}" width="17" height="{h:.1f}" fill="{R if ext else "#eef4ff"}" stroke="{R if ext else B}" stroke-width="1.5"/>'
+    if k % 2 == 0:
+        s += t(x + 8, 168, k, R if ext else K, 13, "middle")
+s += t(262, 188, "número de caras em 20 jogadas", K, 14, "middle") + t(262, 26, "moeda honesta: perto de 10", B, 15, "middle")
+s += f'<path d="M438 104 V138 M432 130 l6 9 6 -9" fill="none" stroke="{R}" stroke-width="2.5"/>'
+s += t(438, 78, "deu 18 caras", R, 15, "middle") + t(438, 96, "quase impossível", R, 14, "middle")
+s += t(76, 112, "a outra ponta", R, 14, "middle") + t(76, 130, "também conta", R, 14, "middle")
+files["moeda-valor-p"] = svg("0 0 520 198", 490, s)
+
 for name, content in files.items():
     (OUT / f"{name}.svg").write_text(content, encoding="utf-8")
 print(", ".join(sorted(files)))

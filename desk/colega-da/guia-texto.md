@@ -1943,6 +1943,10 @@ df.boxplot()            # versão do pandas
 
 O problema da variância é a unidade: minutos², kg², anos². O **desvio padrão** (σ, "sigma") tira a raiz e volta para a unidade original.
 
+```desenho desvio-pizzarias
+As duas pizzarias entregam em 30 min na média. Na A o desvio é 1,4 min; na B é 14,1 min. A média é igual, a confiança não.
+```
+
 ```python
 import numpy as np
 np.var([1, 2, 3, 4, 5, 6])    # 2.9167
@@ -2001,6 +2005,13 @@ Quase tudo cabe em **(μ − 3σ, μ + 3σ)**. O que fica de fora é atípico.
 - **Simétrica**: média ≈ mediana.
 
 Dá para saber sem gráfico: compare média e mediana.
+
+> [!teste] Teste rápido
+> 1. Cinco salários, em mil reais: 2, 2, 3, 3 e 40. Qual é a média, qual é a mediana, e qual descreve melhor o grupo?
+>
+> 2. Um conjunto tem média 50 e desvio padrão 5, em forma de sino. Um valor de 70 é atípico?
+>
+> *Respostas: 1) Média 10, mediana 3. A mediana: o salário de 40 puxou a média para um valor que ninguém ganha. 2) Sim. O intervalo de 3 sigmas vai de 35 a 65, e o 70 fica fora.*
 
 
 # ===== 4.2-probabilidade =====
@@ -2076,9 +2087,12 @@ factorial(10) / (factorial(3) * factorial(10 - 3))   # 120 casquinhas de 3 sabor
 comb(10, 3)                                          # 120, atalho
 ```
 
-> [!corrigido] Quem é o k
-> No caderno: k = quantidade de combinações
-> O certo: k é quantos itens você **escolhe** (3 sabores). O resultado da fórmula é que é a quantidade de combinações.
+```desenho podio-casquinha
+Os mesmos 3 itens: no pódio, trocar a ordem muda o resultado (6 pódios). Na casquinha, trocar a ordem dá a mesma casquinha (1 só).
+```
+
+> [!erro] Erro comum: confundir o k
+> O k é quantos itens você **escolhe** (3 sabores). A quantidade de combinações é o **resultado** da fórmula (120), não o k.
 
 Para virar probabilidade: calcule o total de resultados possíveis (permutação ou combinação) e divida os resultados desejados por ele.
 
@@ -2096,9 +2110,8 @@ Uma variável aleatória não dá para prever com certeza, mas dá para saber os
 | Uniforme | Discreta ou contínua | Todo valor tem a mesma chance | Face de um dado (discreta) |
 | Normal | Contínua | Valores se juntam em torno da média, em forma de sino | Altura, nota do ENEM |
 
-> [!corrigido] Normal e uniforme
-> No caderno: normal "discreta ou contínua"; uniforme "contínua" com o exemplo do dado
-> O certo: a normal é **contínua**. A uniforme existe nas duas formas, e o dado é uniforme **discreta**.
+> [!erro] Erro comum: discreta ou contínua?
+> A normal é sempre **contínua**. A uniforme existe nas duas formas: a face de um dado é uniforme **discreta**; um horário sorteado entre 14h e 15h é uniforme **contínua**.
 
 ## Distribuição binomial
 
@@ -2141,6 +2154,13 @@ data = np.random.normal(15, 5, size=20)    # média 15, desvio 5, 20 valores
 ```
 
 ## cdf e ppf (scipy)
+
+São duas perguntas opostas sobre a mesma curva:
+
+- **`cdf`:** tenho o **valor**, quero a **chance**. "Qual a chance de vender menos de 4.000?"
+- **`ppf`:** tenho a **chance**, quero o **valor**. "Abaixo de que valor ficam as 10% piores semanas?"
+
+Os nomes vêm do inglês: *cumulative distribution function* (soma a chance acumulada até ali) e *percent point function* (o caminho de volta). No código, `dist` guarda a curva, com a média e o desvio padrão:
 
 ```python
 from scipy import stats as st
@@ -2190,7 +2210,15 @@ Com `n` grande, a binomial fica com cara de normal. Dá para usar `cdf` com:
 > ```
 > 8,3%: de cada 100 empresas, umas 8 recebem 715 ou menos. Não é raro, a queixa não procede.
 
-O teorema central do limite (TCL) explica por que a normal aparece tanto: somar muitas variáveis aleatórias independentes dá uma distribuição normal.
+> [!def] Por que isso funciona: o TCL em uma frase
+> Quando você **soma** muitos resultados independentes, o total tende a ter forma de sino. Aqui são 5000 impressões, cada uma clicou ou não, e o total de cliques é a soma delas. Esse é o **teorema central do limite (TCL)**, explicado com desenho no [4.3](#c4-3).
+
+> [!teste] Teste rápido
+> 1. As vendas seguem `st.norm(5000, 1500)`. Você quer a chance de vender **mais** de 6500. Qual é o código?
+>
+> 2. De 5 colegas, de quantos jeitos dá para escolher uma dupla? E para escolher um presidente e um vice?
+>
+> *Respostas: 1) `1 - dist.cdf(6500)`, que dá cerca de 16%. 2) Dupla: 10, com `comb(5, 2)`, porque a ordem não importa. Presidente e vice: 5 × 4 = 20, porque trocar os dois muda o resultado.*
 
 
 # ===== 4.3-teste-de-hipoteses =====
@@ -2212,21 +2240,36 @@ fontes: ["43 Teste de hipóteses"]
 - **Média amostral / variância amostral:** calculadas na amostra, usadas para estimar as da população.
 - **Distribuição amostral:** a distribuição de todas as médias amostrais possíveis.
 
+```desenho sopa-amostra
+Para saber se a sopa está salgada, basta uma colher, desde que você mexa a panela antes. Mexer é sortear: faz a amostra parecer com o todo.
+```
+
 ## Teorema central do limite (TCL)
 
 Pegue muitas amostras grandes de **qualquer** população (mesmo assimétrica) e calcule a média de cada uma. Essas médias formam uma distribuição **normal** em torno da média real da população. É isso que permite usar a normal nos testes.
 
-> [!corrigido] TCL e lei dos grandes números
-> No caderno: "quanto maior a amostra, mais a média amostral vai parecer com a média da população"
-> O certo: isso é a lei dos grandes números. O TCL diz que as médias amostrais se distribuem em forma de **sino** em torno da média da população.
+```desenho tcl-medias
+Os dados são tortos. Mas sorteie 40 valores, anote a média e repita muitas vezes: as médias formam um sino em volta da média real.
+```
 
-O quanto a média amostral costuma errar é o **erro padrão**:
+> [!erro] Erro comum: trocar o TCL pela lei dos grandes números
+> O TCL fala da **forma**: as médias amostrais se distribuem em sino em torno da média da população. A lei dos grandes números fala da **proximidade**: quanto maior a amostra, mais a média dela chega perto da média real.
+
+### Erro padrão
+
+Cada amostra dá uma média um pouco diferente. O **erro padrão** diz quanto a média da sua amostra costuma se afastar da média real. Serve para saber se uma diferença é grande ou se é só a oscilação normal do sorteio.
 
 ```formula
 E.S.E. = S // √n
 ```
 
-`S` é o desvio padrão estimado, `n` o tamanho da amostra. Amostra 4 vezes maior, erro padrão pela metade.
+`S` é o desvio padrão estimado, `n` o tamanho da amostra (E.S.E. vem de *estimated standard error*).
+
+> [!ex] Tempo de entrega
+> Desvio padrão de 10 minutos. Com 25 entregas: 10 ÷ √25 = **2 minutos**. Com 100 entregas: 10 ÷ √100 = **1 minuto**. Amostra 4 vezes maior, erro padrão pela metade.
+
+> [!comp] Desvio padrão × erro padrão
+> O desvio padrão mede o quanto **uma entrega** varia. O erro padrão mede o quanto **a média** das entregas varia de uma amostra para outra.
 
 ## Hipótese nula e alternativa
 
@@ -2270,13 +2313,15 @@ Valor-p ≥ α → não rejeita H₀
 > [!ex] A moeda
 > Você espera uma moeda honesta (H₀) e joga 20 vezes: 18 caras. Se a moeda fosse honesta, a chance de algo tão desequilibrado é minúscula. Valor-p baixo → rejeitamos H₀.
 
-> [!corrigido] O que é o valor-p
-> No caderno: "valor-p = média − valor a comparar (diferença estatística)"
-> O certo: o valor-p é uma **probabilidade**. A diferença medida em erros padrão é a **estatística do teste** (o t, em `results.statistic`).
+```desenho moeda-valor-p
+Cada barra é a chance de um número de caras em 20 jogadas de uma moeda honesta. O valor-p soma as pontas: 18 ou mais e, do outro lado, 2 ou menos. Dá 0,0004.
+```
 
-> [!corrigido] Região de H₀
-> No caderno: "P(800 ≤ X ≤ 1200) = 95,45% → de H₁"
-> O certo: os 95,45% do meio são a região onde **não rejeitamos H₀**. As caudas fora dela é que levam a rejeitar.
+> [!erro] Erro comum: achar que o valor-p é a diferença
+> O valor-p é uma **probabilidade**, entre 0 e 1. A diferença entre a sua média e o valor comparado, medida em erros padrão, é a **estatística do teste** (o t, em `results.statistic`).
+
+> [!erro] Erro comum: trocar a região de H₀
+> O meio da curva é a região onde **não rejeitamos H₀**. Se 95,45% dos resultados ficam entre 800 e 1200, um resultado de 1000 não surpreende. São as **caudas**, fora desse intervalo, que levam a rejeitar.
 
 ## Os três testes t do scipy
 
@@ -2323,7 +2368,7 @@ if (results.pvalue / 2 < alpha) and (screens.mean() < 4.867):
 
 # H₁: os jogadores usam MAIS balas depois (cauda à direita)
 results = st.ttest_rel(bullets_before, bullets_after)
-if (results.pvalue / 2 < alpha) and (before.mean() < after.mean()):
+if (results.pvalue / 2 < alpha) and (bullets_before.mean() < bullets_after.mean()):
     print('Rejeitamos a hipótese nula')
 ```
 
@@ -2332,6 +2377,13 @@ if (results.pvalue / 2 < alpha) and (before.mean() < after.mean()):
 
 > [!ver] Mais à frente
 > No teste A/B do [9.2](#c9-2), o valor-p decide se a versão nova ganhou de verdade ou se foi sorte do sorteio.
+
+> [!teste] Teste rápido
+> 1. O teste deu valor-p = 0,03. O que você conclui com α = 5%? E com α = 1%?
+>
+> 2. O desvio padrão é 20 e a amostra tem 100 pessoas. Qual é o erro padrão? Quantas pessoas você precisa para ele cair pela metade?
+>
+> *Respostas: 1) Com 5%, rejeitamos H₀ (0,03 < 0,05). Com 1%, não podemos rejeitar. Por isso o α é escolhido antes do teste. 2) 20 ÷ √100 = 2. Para chegar a 1, 400 pessoas.*
 
 
 # ===== 5.1-linha-de-comando =====
