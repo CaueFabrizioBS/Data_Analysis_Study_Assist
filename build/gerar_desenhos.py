@@ -376,6 +376,75 @@ s += t(390, 40, "LTV / CAC", P, 17) + t(390, 62, "> 1: o cliente", G, 15) + t(39
 s += t(390, 110, "< 1: cada cliente", R, 15) + t(390, 128, "dá prejuízo", R, 15)
 files["ltv-cac-balanca"] = svg("0 0 520 190", 480, s)
 
+# ---------- 23. cena real: cupom do caixa + etiqueta da prateleira (7.4)
+def seta(x1, y1, x2, y2, c):
+    import math
+    a = math.atan2(y2 - y1, x2 - x1)
+    p1 = (x2 - 9 * math.cos(a - 0.45), y2 - 9 * math.sin(a - 0.45))
+    p2 = (x2 - 9 * math.cos(a + 0.45), y2 - 9 * math.sin(a + 0.45))
+    return (f'<path d="M{x1} {y1} L{x2} {y2}" stroke="{c}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 5"/>'
+            f'<path d="M{p1[0]:.1f} {p1[1]:.1f} L{x2} {y2} L{p2[0]:.1f} {p2[1]:.1f}" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round"/>')
+
+zig = "".join(f" l8 10 l8 -10" for _ in range(10))
+s = f'<path d="M20 20 h160 v170{zig.replace("l8 10 l8 -10", "l-8 10 l-8 -10")} z" fill="#fff" stroke="{K}" stroke-width="2.5" stroke-linejoin="round"/>'
+s += t(100, 44, "CUPOM", K, 18, "middle") + t(100, 64, "loja 3", K, 15, "middle")
+s += f'<path d="M34 74 h132" stroke="#c3c9d4" stroke-width="1.5" stroke-dasharray="3 4"/>'
+s += t(34, 98, "12/03  14:37", B, 16) + t(34, 124, "leite  ......  ?", R, 17) + t(34, 150, "pão  ........  ?", R, 17)
+s += t(100, 182, "transactions", K, 13, "middle")
+# prateleira com etiqueta
+s += f'<path d="M330 150 H500" stroke="{K}" stroke-width="4" stroke-linecap="round"/>'
+s += f'<rect x="352" y="86" width="40" height="64" rx="8" fill="#eef4ff" stroke="{B}" stroke-width="2.5"/>' + t(372, 124, "leite", B, 13, "middle")
+s += f'<rect x="410" y="104" width="52" height="46" rx="10" fill="#fffbea" stroke="{Y}" stroke-width="2.5"/>' + t(436, 132, "pão", "#b98900", 13, "middle")
+s += f'<rect x="340" y="156" width="150" height="38" rx="4" fill="#fffbea" stroke="{Y}" stroke-width="2.5"/>'
+s += t(415, 172, "leite  R$ 4,50", K, 14, "middle") + t(415, 188, "loja 3 · coleta 12/03 08:00", K, 11, "middle")
+s += t(415, 30, "products_stores", K, 13, "middle") + t(415, 52, "a etiqueta de preço", G, 15, "middle") + t(415, 70, "de cada loja, cada dia", G, 15, "middle")
+s += seta(150, 120, 336, 168, P)
+s += t(196, 100, "mesmo produto,", P, 14) + t(196, 116, "mesma loja, mesmo DIA", P, 14)
+files["cupom-etiqueta"] = svg("0 0 520 205", 490, s)
+
+# ---------- 24. JOIN que duplica (7.4): antes -> depois
+def cel(x, y, w, txt, fill="#fff", c=K, stroke="#c3c9d4"):
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="24" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
+            + t(x + w / 2, y + 17, txt, c, 13, "middle"))
+
+s = t(10, 18, "transactions", B, 14)
+s += cel(10, 26, 60, "compra", "#eef4ff", B) + cel(70, 26, 60, "produto", "#eef4ff", B)
+s += cel(10, 50, 60, "1") + cel(70, 50, 60, "leite")
+s += cel(10, 74, 60, "2") + cel(70, 74, 60, "pão")
+s += t(10, 126, "products_stores", "#b98900", 14)
+s += cel(10, 134, 60, "produto", "#fffbea", "#b98900") + cel(70, 134, 60, "preço", "#fffbea", "#b98900") + cel(130, 134, 60, "coleta", "#fffbea", "#b98900")
+s += cel(10, 158, 60, "leite") + cel(70, 158, 60, "4,50") + cel(130, 158, 60, "08:00")
+s += cel(10, 182, 60, "leite") + cel(70, 182, 60, "4,70") + cel(130, 182, 60, "17:00")
+s += cel(10, 206, 60, "pão") + cel(70, 206, 60, "6,00") + cel(130, 206, 60, "08:00")
+s += f'<path d="M206 118 h46" stroke="{K}" stroke-width="2.5"/><path d="M246 112 l8 6 -8 6" fill="none" stroke="{K}" stroke-width="2.5"/>'
+s += t(229, 104, "JOIN", K, 14, "middle")
+s += t(266, 70, "resultado", G, 14)
+s += cel(266, 78, 60, "compra", "#f0fdf4", G) + cel(326, 78, 60, "produto", "#f0fdf4", G) + cel(386, 78, 60, "preço", "#f0fdf4", G)
+s += cel(266, 102, 60, "1", "#fef2f2", R, R) + cel(326, 102, 60, "leite", "#fef2f2", R, R) + cel(386, 102, 60, "4,50", "#fef2f2", R, R)
+s += cel(266, 126, 60, "1", "#fef2f2", R, R) + cel(326, 126, 60, "leite", "#fef2f2", R, R) + cel(386, 126, 60, "4,70", "#fef2f2", R, R)
+s += cel(266, 150, 60, "2") + cel(326, 150, 60, "pão") + cel(386, 150, 60, "6,00")
+s += t(266, 196, "2 compras viraram 3 linhas:", R, 14) + t(266, 214, "o leite teve 2 coletas no dia.", R, 14)
+s += t(266, 232, "Contou antes e depois? 2 ≠ 3.", P, 14)
+files["join-duplica"] = svg("0 0 520 240", 480, s)
+
+# ---------- 25. LAG olhando a linha de cima (7.6)
+s = cel(20, 30, 70, "mês", "#eef4ff", B) + cel(90, 30, 80, "compras", "#eef4ff", B) + cel(170, 30, 100, "LAG(compras)", "#fffbea", "#b98900") + cel(270, 30, 90, "variação", "#f0fdf4", G)
+rows = [("jan", 100, None), ("fev", 120, 100), ("mar", 90, 120)]
+for i, (m, c, lag) in enumerate(rows):
+    y = 54 + i * 24
+    s += cel(20, y, 70, m) + cel(90, y, 80, str(c))
+    s += cel(170, y, 100, "NULL" if lag is None else str(lag), "#fff", R if lag is None else K)
+    var = "NULL" if lag is None else f"{c - lag:+d}"
+    s += cel(270, y, 90, var, "#fff", R if lag is None or c - lag < 0 else G)
+    if lag is not None:
+        s += f'<path d="M152 {y - 12} C 180 {y - 12}, 186 {y + 8}, 200 {y + 12}" fill="none" stroke="{P}" stroke-width="2" stroke-dasharray="4 4"/>'
+        s += f'<path d="M192 {y + 6} l9 6 -10 2" fill="none" stroke="{P}" stroke-width="2"/>'
+s += t(380, 60, "LAG = o valor", P, 15) + t(380, 80, "da linha de cima", P, 15)
+s += t(380, 116, "variação =", G, 15) + t(380, 136, "compras − LAG", G, 15)
+s += t(380, 172, "jan não tem mês", R, 14) + t(380, 190, "anterior: NULL", R, 14)
+s += t(20, 150, "ORDER BY mes dentro do OVER diz quem é \"a linha de cima\".", K, 14)
+files["lag-janela"] = svg("0 0 520 200", 480, s)
+
 for name, content in files.items():
     (OUT / f"{name}.svg").write_text(content, encoding="utf-8")
 print(", ".join(sorted(files)))

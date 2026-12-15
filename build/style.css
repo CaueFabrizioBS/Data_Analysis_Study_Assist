@@ -42,7 +42,12 @@ a.toc.l2 { font-weight: 600; font-size: 10.5pt; margin-top: 4px; padding-left: 1
 a.toc.l3 { font-size: 9pt; color: #4b5563; padding-left: 28px; line-height: 1.35; }
 
 /* capítulos */
-.chapter, .dict { page-break-before: always; }
+.chapter.sprint-start, .dict { page-break-before: always; }
+.chapter:not(.sprint-start) { margin-top: 26px; padding-top: 14px; border-top: 3px solid #2563eb; }
+.chapter:not(.sprint-start) > .tag, .chapter:not(.sprint-start) > h1 { break-after: avoid; }
+pre.longo { break-inside: auto; }
+.card.teste { break-before: avoid; }
+p, li { orphans: 3; widows: 3; }
 h1 { font-size: 22pt; line-height: 1.15; margin: 4px 0 14px; }
 h1 .capnum { color: #2563eb; margin-right: 12px; }
 h2 { font-size: 14pt; margin: 20px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #e5e9f0; break-after: avoid; }

@@ -64,7 +64,22 @@ CHAPTER_DOODLES = {
     "banco": _C.format('<ellipse cx="32" cy="14" rx="20" ry="7" stroke="#2b59c3"/><path d="M12 14v34c0 4 9 7 20 7s20-3 20-7V14" stroke="#2b59c3"/><path d="M12 31c0 4 9 7 20 7s20-3 20-7" stroke="#2b59c3"/>'),
     "pessoas": _C.format('<circle cx="22" cy="22" r="7" stroke="#2b59c3"/><circle cx="44" cy="22" r="7" stroke="#e0453a"/><path d="M8 52c0-10 6-16 14-16s14 6 14 16M30 52c0-10 6-16 14-16s14 6 14 16" stroke="#1f2430"/>'),
     "moeda": _C.format('<circle cx="32" cy="32" r="22" stroke="#f2b705"/><path d="M38 22c-2-3-12-4-12 2 0 7 14 4 14 11 0 6-11 6-14 2M32 16v6M32 42v6" stroke="#2f9e44"/>'),
+    "carrinho": _C.format('<path d="M6 12h8l6 30h30l6-20H18" stroke="#2b59c3"/><circle cx="24" cy="52" r="4" stroke="#1f2430"/><circle cx="46" cy="52" r="4" stroke="#1f2430"/><path d="M26 28h24" stroke="#e0453a"/>'),
+    "loja": _C.format('<path d="M8 26 14 10h36l6 16" stroke="#2b59c3"/><path d="M8 26q6 8 12 0 6 8 12 0 6 8 12 0 6 8 12 0" stroke="#e0453a"/><path d="M12 30v24h40V30" stroke="#2b59c3"/><rect x="26" y="38" width="12" height="16" stroke="#1f2430"/>'),
+    "etiqueta": _C.format('<path d="M10 30 30 10h22v22L32 52z" stroke="#f2b705"/><circle cx="44" cy="18" r="3" stroke="#1f2430"/><path d="M26 34l8-8M30 38l8-8" stroke="#2f9e44"/>'),
+    "recibo": _C.format('<path d="M14 6h36v50l-6-4-6 4-6-4-6 4-6-4-6 4z" stroke="#1f2430"/><path d="M20 18h24M20 28h24M20 38h14" stroke="#2b59c3"/><path d="M38 38h6" stroke="#e0453a"/>'),
+    "relogio": _C.format('<circle cx="32" cy="32" r="22" stroke="#2b59c3"/><path d="M32 18v14l10 6" stroke="#e0453a"/>'),
+    "alvo": _C.format('<circle cx="32" cy="32" r="22" stroke="#e0453a"/><circle cx="32" cy="32" r="13" stroke="#e0453a"/><circle cx="32" cy="32" r="4" fill="#e0453a" stroke="#e0453a"/><path d="M46 18 58 6M50 6h8v8" stroke="#1f2430"/>'),
+    "lampada": _C.format('<path d="M24 46h16M26 54h12" stroke="#1f2430"/><path d="M32 8a16 16 0 0 0-9 29c2 2 3 4 3 9h12c0-5 1-7 3-9a16 16 0 0 0-9-29z" stroke="#f2b705"/>'),
+    "alerta": _C.format('<path d="M32 8 4 56h56z" stroke="#e0453a"/><path d="M32 26v14" stroke="#e0453a"/><circle cx="32" cy="48" r="1.5" fill="#e0453a" stroke="#e0453a"/>'),
 }
+
+
+def render_mini(body: str) -> str:
+    """:nome: no texto -> rabisco pequeno na linha (ex.: :balanca:). Só nomes de CHAPTER_DOODLES."""
+    return re.sub(r":([a-z]+):",
+                  lambda m: CHAPTER_DOODLES[m.group(1)].replace('class="cap-doodle"', 'class="mini"')
+                  if m.group(1) in CHAPTER_DOODLES else m.group(0), body)
 
 # Capítulo -> rabisco. Capítulo novo sem entrada aqui usa "lupa".
 CHAPTER_ICONS = {

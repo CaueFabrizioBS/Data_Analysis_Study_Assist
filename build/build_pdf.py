@@ -167,7 +167,7 @@ def formula_html(expr: str) -> str:
 
 
 def chapter_html(ch, toc):
-    body = render_formula_blocks(render_fluxo(didatico.render_desenhos(ch["body"])))
+    body = render_formula_blocks(render_fluxo(didatico.render_desenhos(didatico.render_mini(ch["body"]))))
     body = render_cards(body)
     h = md(body)
     sections = []
@@ -185,8 +185,14 @@ def chapter_html(ch, toc):
         toc.append((3, html.unescape(title), sid))
     tag = f'Sprint {ch["sprint"]} · {html.escape(ch["sprint_title"])}'
     sa = f'<a id="{ch["sprint_anchor"]}"></a>' if ch.get("sprint_anchor") else ""
+    # só o 1º capítulo de cada sprint abre página nova; os outros seguem direto
+    cls = "chapter sprint-start" if ch.get("sprint_anchor") else "chapter"
+    # código comprido pode quebrar entre páginas (senão pula inteiro e deixa buraco)
+    h = re.sub(r"<pre>(.*?)</pre>",
+               lambda m: f'<pre class="longo">{m.group(1)}</pre>' if m.group(1).count("\n") > 16 else m.group(0),
+               h, flags=re.S)
     return (
-        f'<section class="chapter" id="{ch["id"]}">{sa}'
+        f'<section class="{cls}" id="{ch["id"]}">{sa}'
         f'<div class="tag">{tag}</div>'
         f'<h1><span class="capnum">{ch["cap"]}</span>{html.escape(ch["title"])}{didatico.chapter_doodle(ch["cap"])}</h1>'
         f"{h}</section>"

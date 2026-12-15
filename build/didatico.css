@@ -15,6 +15,10 @@
 .card-t { display: flex; align-items: center; gap: 6px; }
 .card-t .ico { width: 15px; height: 15px; flex: none; }
 
+/* rabisco pequeno dentro do texto (:balanca:) */
+svg.mini { width: 1.35em; height: 1.35em; vertical-align: -0.3em; margin: 0 2px; }
+h2 svg.mini { width: 1.25em; height: 1.25em; }
+
 /* rabisco do capítulo, à direita do título */
 .chapter > h1 { display: flex; align-items: center; }
 .chapter > h1 .cap-doodle { width: 46px; height: 46px; margin-left: auto; flex: none; transform: rotate(-6deg); }

@@ -3451,7 +3451,7 @@ title: Relacionamento entre tabelas e JOINs
 fontes: ["74 Relacionamento entre tabelas", "72 SQL como ferramenta de dados"]
 ---
 
-## O banco da loja
+## O banco da loja :loja:
 
 Os exemplos deste capítulo e do 7.6 usam o banco de uma rede de lojas. São 4 tabelas:
 
@@ -3484,7 +3484,13 @@ Desenhar o banco é trabalho do engenheiro de dados. O analista lê o diagrama p
 
 ## Deduzindo uma ligação
 
-Nem toda ligação aparece como linha no diagrama. Para "quanto o cliente pagou numa compra?":
+Nem toda ligação aparece como linha no diagrama. Pense no mercado: o cupom :recibo: do caixa diz o que você comprou, mas o preço está na etiqueta :etiqueta: da prateleira, que muda de dia para dia.
+
+```desenho cupom-etiqueta
+O cupom (transactions) não tem preço. A etiqueta (products_stores) tem. Elas se ligam por produto, loja e dia.
+```
+
+Para "quanto o cliente pagou numa compra?":
 
 1. O que eu quero? O preço, que só existe em `products_stores`.
 2. O que eu tenho? `transactions`: produto, loja e data.
@@ -3503,6 +3509,10 @@ LEFT JOIN products_stores
 
 > [!erro] Ligação deduzida pode falhar
 > Sem coleta de preço no dia, a compra fica sem preço. Com duas coletas no dia, a compra aparece **duas vezes** e a soma infla. Conte as linhas antes e depois do JOIN.
+
+```desenho join-duplica
+Antes: 2 compras. Depois do JOIN: 3 linhas, porque o leite teve duas coletas de preço no mesmo dia.
+```
 
 ## INNER JOIN
 
@@ -3547,7 +3557,7 @@ LEFT JOIN books             -- DIREITA
 > [!dica] Qual tabela vai no FROM?
 > Pergunte: "de qual tabela eu preciso de **todas** as linhas?". Ela vai no `FROM`, e a outra no `LEFT JOIN`.
 
-## Achando o que falta: LEFT JOIN + IS NULL
+## Achando o que falta: LEFT JOIN + IS NULL :lupa:
 
 ```sql
 -- produtos que nunca foram vendidos na loja 3
@@ -3752,7 +3762,7 @@ Toda análise passa pelas mesmas 6 fases. Pular uma delas causa a maioria dos n�
 1 Conhecer → 2 Investigar → 3 Limpar → 4 Juntar → 5 Analisar → 6 Entregar
 ```
 
-## 1. Conhecer o banco
+## 1. Conhecer o banco :banco:
 
 - Olhe o diagrama ER: tabelas, PKs, FKs, ligações sem linha ([7.4](#c7-4)).
 - Espie e conte: `SELECT * FROM products LIMIT 5;` e `SELECT COUNT(*) FROM products;`. Anote o total: é o ponto de controle da fase 4.
@@ -3767,7 +3777,7 @@ WHERE table_name = 'products';
 > [!regra] A pergunta mais importante
 > "O que é **uma linha** desta tabela?" Em `transactions`, uma linha é um produto dentro de uma compra. Por isso "número de compras" é `COUNT(DISTINCT id_transaction)`.
 
-## 2. Investigar (só olhar, ainda sem consertar)
+## 2. Investigar (só olhar, ainda sem consertar) :lupa:
 
 | Sintoma | Consulta |
 |---|---|
@@ -3780,7 +3790,7 @@ WHERE table_name = 'products';
 
 Saída da fase: uma lista de problemas ("weight: 1 vazio e 1 texto; category: Milk e milk").
 
-## 3. Limpar e transformar
+## 3. Limpar e transformar :vassoura:
 
 No SQL de análise você **não altera a tabela**: a limpeza fica dentro da consulta.
 
@@ -3822,7 +3832,7 @@ GROUP BY categoria;
 > - Coluna com o mesmo nome nas duas tabelas sem prefixo dá erro "ambiguous".
 > - UNION com colunas em ordem diferente não dá erro: embaralha em silêncio.
 
-## 5. Analisar: 8 receitas
+## 5. Analisar: 8 receitas :grafico:
 
 Todas usam o banco da loja ([7.4](#c7-4)). Os apelidos são sempre os mesmos: `t` = transactions, `p` = products, `s` = stores, `ps` = products_stores.
 
@@ -3886,7 +3896,11 @@ WHERE t.id_store IS NULL;
 
 Nas receitas 4 e 7, a subconsulta faz a contagem por mês (ou dia) primeiro, e a janela trabalha em cima dela.
 
-## 6. Entregar
+```desenho lag-janela
+Receita 4: o LAG copia o valor da linha de cima, e a variação é compras menos esse valor. Janeiro não tem mês anterior, então fica NULL.
+```
+
+## 6. Entregar :alvo:
 
 **Antes de entregar, confira:**
 
@@ -3950,7 +3964,7 @@ title: Rentabilidade, conversão e funis
 fontes: ["81 Métricas e Funis"]
 ---
 
-## A escada do lucro
+## A escada do lucro :moeda:
 
 Cada degrau desconta mais um tipo de gasto. Exemplo do curso: Basil and Sons, fones de ouvido.
 
@@ -3997,7 +4011,7 @@ O marketing entra aqui como operacional porque a campanha é paga antes, venda o
 > [!dica] E a compra do carro?
 > Não é despesa, é investimento. Na vida real ela entra aos poucos como custo operacional (depreciação). O curso não cobre isso.
 
-## ROI, ROMI e ROAS
+## ROI, ROMI e ROAS :moeda:
 
 O lucro olha um período. O **retorno** olha o dinheiro colocado em alguma coisa e pergunta: "quanto voltou do que eu gastei?". Muda só o tamanho do que se olha: o negócio inteiro (ROI), o marketing (ROMI) ou uma única campanha de anúncio (ROAS).
 
@@ -4029,7 +4043,7 @@ Receita bruta → − impostos sobre vendas e devoluções → Receita líquida 
 
 O imposto sobre a venda sai logo no começo, e as margens costumam ser calculadas sobre a **receita líquida**. Antes de calcular uma margem, pergunte: o número é receita bruta ou líquida? Já tiraram devoluções e impostos?
 
-## Taxa de conversão
+## Taxa de conversão :carrinho:
 
 Vender é transformar visitante em comprador.
 
@@ -4048,7 +4062,7 @@ Conversão = compradores // visitantes
 > [!erro] Porcentagem não entra na conta
 > Transforme em decimal antes: 2,154% → **0,02154**. Usar 2,154 direto dá um resultado 100 vezes errado.
 
-## Funil de vendas
+## Funil de vendas :funil:
 
 A conversão de 1% diz **quanto** a loja vende. O funil diz **em qual etapa** as pessoas desistem.
 
@@ -4177,7 +4191,7 @@ title: Análise de coortes
 fontes: ["82 Análise de Coortes"]
 ---
 
-## O que é uma coorte
+## O que é uma coorte :pessoas:
 
 Um grupo de pessoas que fez **o mesmo evento** no **mesmo período**.
 
@@ -4316,7 +4330,7 @@ sns.heatmap(revenue_per_user_pivot, annot=True, fmt='.1f',
 > [!erro] Célula escura isolada
 > Pode ser efeito de poucos clientes fazendo pedidos grandes. Confira quantos há antes de concluir.
 
-## Retenção e cancelamento
+## Retenção e cancelamento :calendario:
 
 O exemplo é o Minder, um app de encontros: quem continua procurando e quem desistiu. A retenção compara com o **começo** da coorte; o cancelamento (*churn rate*) compara com a **semana anterior**.
 
@@ -4453,7 +4467,7 @@ Em vez de olhar o mês inteiro, a economia unitária olha **uma unidade vendida*
 > Receita de 50 bicicletas: 10.000. Compra 5.000, entrega 500, marketing 3.000, aluguel 1.000, salários 2.000. Resultado: **−1.500**.
 > Primeiro impulso: cortar marketing. Cuidado: marketing é variável. Cortar pode derrubar as vendas e piorar o prejuízo.
 
-## Ponto de equilíbrio
+## Ponto de equilíbrio :balanca:
 
 Cada unidade paga o que ela mesma custou e deixa uma **sobra** (a **margem de contribuição**). É a sobra que paga os custos fixos.
 
@@ -4509,7 +4523,7 @@ Cada 1.000 a mais de marketing melhora o resultado em 500 (60 de marketing por b
 > [!erro] Limite do modelo
 > Supõe que cada real a mais em marketing traz sempre os mesmos clientes. Na prática o retorno cai. Serve para a ordem de grandeza, não para o número exato. Na empresa real, cada canal tem seu próprio **CAC**.
 
-## LTV e CAC
+## LTV e CAC :balanca:
 
 A economia por venda ignora quem volta a comprar. Empresas compram **clientes**, e um cliente faz vários pedidos.
 
@@ -4604,7 +4618,7 @@ title: Métricas de usuário, frameworks e anomalias
 fontes: ["84 Métricas de Usuário"]
 ---
 
-## DAU, WAU e MAU
+## DAU, WAU e MAU :pessoas:
 
 Quantas pessoas **diferentes** usaram o produto num período. Medem o tamanho do público ativo, não quanto ele paga.
 
@@ -4664,7 +4678,7 @@ spu.columns = ['n_sessions', 'n_users']
 spu['sess_per_user'] = spu['n_sessions'] / spu['n_users']
 ```
 
-## ASL: duração média da sessão
+## ASL: duração média da sessão :relogio:
 
 ```python
 users_data['session_duration_sec'] = (
@@ -4713,7 +4727,7 @@ Aquisição → Ativação → Retenção → Referência → Receita
 
 **Quando usar qual:** HEART para saber se a **experiência** está boa (o produto agrada?); AARRR para achar **onde o caminho até a receita** perde gente (como um funil).
 
-## Detecção de anomalias
+## Detecção de anomalias :alerta:
 
 Anomalia é um salto ou queda fora do padrão. O dado mostra que algo aconteceu; descobrir o quê exige olhar o negócio.
 
