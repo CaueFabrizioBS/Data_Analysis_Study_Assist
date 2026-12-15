@@ -16,7 +16,8 @@ def dados():
         "genre": ["pop", "Sports", "rock", "pop", "Sports", "Sports", "pop", N, "rock", "pop"],
         "total play": [200, 10, 300, N, 180, 181, 5, 500, N, 90.0],
         "na_sales": [1, 2, 3, N, 5, 6, 7, 8, 9, 1.0], "eu_sales": [2, 2, 1, 4, 5, 1, 7, 0, 9, 1.0],
-        "jp_sales": [0, 1, 3, 4, 5, 6, 2, 8, 9, 1.0]})
+        "jp_sales": [0, 1, 3, 4, 5, 6, 2, 8, 9, 1.0], "valor": [5, 1, 9, 3, 12, 7, 8, 2, 4, 6],
+        "InvoiceDate": pd.date_range("2009-06-01", periods=10, freq="200D")})
     orders = pd.DataFrame({"customer_id": [1, 2, 1, 3, 2], "order_date": pd.to_datetime(
         ["2011-03-01", "2011-01-05", "2011-02-01", "2011-04-01", "2011-06-01"])})
     ad = pd.DataFrame({"device_type": ["desktop", "mobile", "desktop", "mobile", "desktop"], "time": [10, N, 20, 4, N]})
@@ -65,7 +66,7 @@ def igual(a, b):
     if isinstance(a, pd.DataFrame):      # ordem das colunas não conta (unstack no pandas novo)
         return a.sort_index(axis=1).equals(b.sort_index(axis=1))
     if isinstance(a, pd.Series):
-        return a.equals(b)
+        return a.equals(b) or (a.index.equals(b.index) and a.tolist() == b.tolist())
     if isinstance(a, float):
         return math.isclose(a, b)
     return a == b

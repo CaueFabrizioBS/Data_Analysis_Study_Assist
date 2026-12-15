@@ -917,6 +917,124 @@ s += flecha(350, 60, 400, K) + t(375, 48, "replace", K, 14, "middle") + cracha(4
 s += t(176, 142, "nunique() = 3", R, 16, "middle") + t(462, 142, "nunique() = 1", G, 16, "middle")
 files["crachas-federer"] = svg("0 0 524 152", 490, s)
 
+# ---------- 57. separador errado e certo (3.1)
+s = t(100, 18, "read_csv(arquivo)", R, 15, "middle") + t(390, 18, "read_csv(arquivo, sep='|')", G, 15, "middle")
+s += cel(10, 28, 180, "pais|nome|mw", "#ffe3e0")
+for i, (a, b, c) in enumerate((("Brasil", "Itaipu", "14000"), ("Canadá", "Bruce", "6384"), ("França", "Cattenom", "5448"))):
+    y = 52 + i * 24
+    s += cel(10, y, 180, f"{a}|{b}|{c}")
+    s += cel(280, y, 70, a) + cel(350, y, 84, b) + cel(434, y, 66, c)
+for x, w, n in ((280, 70, "pais"), (350, 84, "nome"), (434, 66, "mw")):
+    s += cel(x, 28, w, n, "#d9f5e0")
+s += flecha(206, 76, 264, K) + t(100, 146, "1 coluna: não dá para usar", R, 15, "middle") + t(390, 146, "3 colunas", G, 15, "middle")
+files["sep-coluna"] = svg("0 0 510 156", 480, s)
+
+# ---------- 58. MCAR, MAR, MNAR (3.2)
+s = ""
+idades = ("16", "17", "30", "45")
+for k, (nome, pt, c, doses) in enumerate((
+        ("MCAR", "sem padrão nenhum", B, ("0", "", "2", "")),
+        ("MAR", "só os menores de 18", "#b98900", ("", "", "2", "9")),
+        ("MNAR", "só quem bebe muito", R, ("0", "9!", "2", "12!")))):
+    x = 14 + k * 172
+    s += ret(x, 28, 148, 150, K, "#fff", 8, 2.5) + t(x + 74, 20, nome, c, 18, "middle")
+    s += cel(x + 14, 42, 54, "idade", "#eceff4") + cel(x + 68, 42, 66, "doses", "#eceff4")
+    for i, (a, d) in enumerate(zip(idades, doses)):
+        falta = d == "" or d.endswith("!")
+        s += cel(x + 14, 66 + i * 24, 54, a, "#fff3c4" if k == 1 and i < 2 else "#fff") + cel(x + 68, 66 + i * 24, 66, ("? (" + d[:-1] + ")" if d.endswith("!") else "?") if falta else d, "#ffe3e0" if falta else "#fff", R if falta else K)
+    s += t(x + 74, 200, pt, c, 14, "middle")
+s += t(512, 220, "entre parênteses, o valor que não foi contado", "#6b7585", 13, "end")
+files["tipos-ausente"] = svg("0 0 520 226", 490, s)
+
+# ---------- 59. porteiro do where (3.3)
+s = t(60, 22, "publisher", K, 15, "middle") + t(436, 22, "depois", K, 15, "middle")
+for i, (a, ok) in enumerate((("Nintendo", True), ("Max Five", False), ("Sega", True))):
+    y = 34 + i * 46
+    c = G if ok else R
+    s += ret(10, y, 100, 32, c, "#f0fdf4" if ok else "#fef2f2", 7, 2) + t(60, y + 21, a, K, 15, "middle")
+    s += traco(f"M114 {y + 16} H168", c, 2)
+    s += traco(f"M300 {y + 16} H380 M372 {y + 10} l8 6 -8 6", c, 2.2) + t(338, y + 9, "True: fica" if ok else "False: troca", c, 13, "middle")
+    s += ret(386, y, 100, 32, c, "#f0fdf4" if ok else "#fef2f2", 7, 2) + t(436, y + 21, a if ok else "other", K, 15, "middle")
+s += ret(172, 34, 126, 124, P, "#f7f0fb", 10, 2.5)
+s += f'<path d="M222 52 h26 v-9 h-26 z M216 54 h38" fill="{K}" stroke="{K}" stroke-width="3"/><circle cx="235" cy="66" r="12" fill="#fff" stroke="{K}" stroke-width="2.5"/><circle cx="231" cy="65" r="1.7" fill="{K}"/><circle cx="239" cy="65" r="1.7" fill="{K}"/>' + traco("M231 71 h8", K, 1.8)
+s += f'<path d="M208 116 q0 -36 27 -36 q27 0 27 36 z" fill="{K}"/>' + f'<path d="M235 84 l-4 5 4 14 4 -14 z" fill="{R}"/>'
+s += t(235, 134, "NÃO está na", P, 14, "middle") + t(235, 150, "lista de raras?", P, 14, "middle")
+files["where-porteiro"] = svg("0 0 496 172", 460, s)
+
+# ---------- 60. eixo cortado (3.4)
+s = ""
+for x, base, titulo, c, nota in ((60, 0, "eixo começa no 0", G, "quase iguais"), (320, 90, "eixo começa no 90", R, "parece o dobro!")):
+    s += traco(f"M{x} 34 V150 H{x + 150}", K) + t(x + 75, 22, titulo, c, 16, "middle")
+    s += t(x - 8, 154, base, K, 14, "end") + t(x - 8, 55, "100", K, 14, "end")
+    for i, (n, v) in enumerate((("A", 95), ("B", 100))):
+        h = (v - base) / (100 - base) * 100
+        s += f'<rect x="{x + 22 + i * 62}" y="{149 - h:.1f}" width="44" height="{h:.1f}" fill="{B if i == 0 else Y}"/>' + t(x + 44 + i * 62, 168, n, K, 15, "middle") + t(x + 44 + i * 62, 143 - h, v, K, 14, "middle")
+    s += t(x + 75, 190, nota, c, 15, "middle")
+files["eixo-cortado"] = svg("0 0 500 200", 440, s)
+
+# ---------- 61. sorvete, afogamento e calor (3.4)
+s = f'<circle cx="250" cy="46" r="24" fill="#fff3c4" stroke="{Y}" stroke-width="3"/>'
+import math as _m
+for k in range(10):
+    a = k * _m.pi / 5
+    s += traco(f"M{250 + 31 * _m.cos(a):.0f} {46 + 31 * _m.sin(a):.0f} L{250 + 40 * _m.cos(a):.0f} {46 + 40 * _m.sin(a):.0f}", Y, 3)
+s += t(250, 51, "calor", "#b98900", 15, "middle")
+s += traco("M204 62 C160 72 130 84 112 106 M112 95 l-1 12 12 -2", "#b98900", 3) + traco("M296 62 C340 72 370 84 388 106 M377 105 l12 2 -1 -12", "#b98900", 3)
+s += f'<path d="M74 142 h36 l-18 40 z" fill="#fdebd3" stroke="#b5651d" stroke-width="2.5" stroke-linejoin="round"/><path d="M72 142 q-4 -24 20 -24 q24 0 20 24 z" fill="#ffd0dc" stroke="{R}" stroke-width="2.5"/>'
+s += t(92, 204, "mais sorvete", K, 15, "middle")
+s += traco("M352 164 q12 -10 24 0 t24 0 t24 0 M352 178 q12 -10 24 0 t24 0 t24 0", B, 3) + f'<circle cx="388" cy="136" r="10" fill="#fff" stroke="{K}" stroke-width="2.5"/>' + traco("M380 156 l-14 -22 M396 156 l14 -22", K) + f'<circle cx="388" cy="140" r="2.5" fill="{K}"/>'
+s += t(388, 204, "mais afogamentos", K, 15, "middle")
+s += traco("M136 152 H338 M330 146 l8 6 -8 6", "#b8c0cd", 2.5, 'stroke-dasharray="7 6"') + traco("M226 138 l26 28 M252 138 l-26 28", R, 4) + t(239, 186, "não é causa", R, 15, "middle")
+files["sorvete-afogamento"] = svg("0 0 500 214", 430, s)
+
+# ---------- 62. fuso: localize x convert (3.5)
+def relogio(cx, cy, h, m, c, f="#fff"):
+    ah, am = _m.radians((h + m / 60) * 30 - 90), _m.radians(m * 6 - 90)
+    o = f'<circle cx="{cx}" cy="{cy}" r="32" fill="{f}" stroke="{K}" stroke-width="3"/>'
+    for k in range(12):
+        a = k * _m.pi / 6
+        o += f'<circle cx="{cx + 26 * _m.cos(a):.1f}" cy="{cy + 26 * _m.sin(a):.1f}" r="1.4" fill="{K}"/>'
+    return o + traco(f"M{cx} {cy} L{cx + 14 * _m.cos(ah):.1f} {cy + 14 * _m.sin(ah):.1f}", c, 4) + traco(f"M{cx} {cy} L{cx + 22 * _m.cos(am):.1f} {cy + 22 * _m.sin(am):.1f}", K, 2.5)
+def etiqueta(cx, y, txt, c):
+    return ret(cx - 38, y, 76, 22, c, "#fffbea", 5, 2) + t(cx, y + 16, txt, K, 13, "middle")
+s = relogio(54, 46, 4, 31, B) + t(54, 98, "04:31", K, 17, "middle") + t(54, 118, "sem fuso", "#8b94a3", 14, "middle")
+s += flecha(98, 46, 204, B) + t(151, 34, "tz_localize", B, 15, "middle") + t(151, 66, "cola a etiqueta", K, 13, "middle")
+s += relogio(252, 46, 4, 31, B, "#eef4ff") + t(252, 98, "04:31", K, 17, "middle") + etiqueta(252, 104, "UTC", B)
+s += flecha(296, 46, 402, G) + t(349, 34, "tz_convert", G, 15, "middle") + t(349, 66, "gira os ponteiros", K, 13, "middle")
+s += relogio(450, 46, 2, 31, G, "#f0fdf4") + t(450, 98, "02:31", K, 17, "middle") + etiqueta(450, 104, "São Paulo", G)
+files["fuso-relogio"] = svg("0 0 504 134", 470, s)
+
+# ---------- 63. apply linha a linha com carimbo (3.6)
+s = cel(10, 40, 62, "ano", "#eceff4") + cel(72, 40, 62, "total", "#eceff4") + cel(370, 40, 120, "game_category", "#d9f5e0")
+for i, (a, v, r, c) in enumerate((("1989", "0.6", "retro", P), ("1985", "40.2", "classic", B), ("2015", "0.4", "recent", G))):
+    y = 64 + i * 32
+    s += ret(10, y + 2, 124, 26, c, "#fff", 4, 2) + t(41, y + 20, a, K, 15, "middle") + t(103, y + 20, v, K, 15, "middle")
+    s += traco(f"M138 {y + 15} H178 M171 {y + 9} l8 6 -8 6", c, 2.2) + traco(f"M318 {y + 15} H364 M356 {y + 9} l8 6 -8 6", c, 2.2)
+    s += ret(384, y + 3, 92, 24, c, "#fff", 4, 2.5, f'transform="rotate(-3 430 {y + 15})"') + t(430, y + 20, r, c, 16, "middle")
+s += ret(184, 42, 130, 118, K, "#f4f6f9", 10, 2.5)
+s += f'<path d="M238 58 q11 -12 22 0 q2 10 -4 22 h-14 q-6 -12 -4 -22 z" fill="#fdebd3" stroke="#b5651d" stroke-width="2.5"/>' + ret(224, 80, 50, 14, "#b5651d", "#fdebd3", 3, 2.5) + traco("M226 100 h46", R, 4)
+s += t(249, 124, "era_sales_group", K, 14, "middle") + t(249, 144, "lê ano e total", "#8b94a3", 13, "middle")
+s += t(72, 28, "uma linha por vez", K, 14, "middle") + t(430, 28, "coluna nova", G, 14, "middle")
+files["apply-carimbo"] = svg("0 0 500 172", 470, s)
+
+# ---------- 64. concat x merge (3.7)
+def tab2(x, y, a, b, linhas, wa, wb, f):
+    o = cel(x, y, wa, a, "#eceff4") + cel(x + wa, y, wb, b, "#eceff4")
+    for i, (p, q) in enumerate(linhas):
+        o += cel(x, y + 24 * (i + 1), wa, p, f) + cel(x + wa, y + 24 * (i + 1), wb, q, f)
+    return o
+s = t(112, 18, "concat: empilha", B, 17, "middle")
+s += tab2(6, 32, "nome", "nota", (("Ana", "8"), ("Bia", "6")), 46, 42, "#eef4ff") + tab2(6, 128, "nome", "nota", (("Caio", "9"), ("Davi", "7")), 46, 42, "#fff3c4")
+s += flecha(102, 114, 128, B) + tab2(138, 56, "nome", "nota", (("Ana", "8"), ("Bia", "6")), 46, 42, "#eef4ff") + cel(138, 128, 46, "Caio", "#fff3c4") + cel(184, 128, 42, "9", "#fff3c4") + cel(138, 152, 46, "Davi", "#fff3c4") + cel(184, 152, 42, "7", "#fff3c4")
+s += traco("M245 10 V200", "#cfd6e2", 1.5, 'stroke-dasharray="4 6"')
+s += t(388, 18, "merge: casa pela chave", G, 17, "middle")
+s += tab2(264, 32, "nome", "nota", (("Ana", "8"), ("Bia", "6")), 52, 44, "#eef4ff") + tab2(408, 32, "nome", "turma", (("Bia", "B"), ("Ana", "A")), 52, 50, "#fff3c4")
+s += traco("M362 68 C384 68 384 92 406 92", G, 2.5) + traco("M362 92 C384 92 384 68 406 68", G, 2.5) + traco("M388 112 V126 M382 119 l6 8 6 -8", G)
+s += cel(315, 134, 52, "nome", "#d9f5e0") + cel(367, 134, 44, "nota", "#eceff4") + cel(411, 134, 50, "turma", "#eceff4")
+for i, (a, b, c) in enumerate((("Ana", "8", "A"), ("Bia", "6", "B"))):
+    s += cel(315, 158 + i * 24, 52, a, "#f0fdf4") + cel(367, 158 + i * 24, 44, b, "#eef4ff") + cel(411, 158 + i * 24, 50, c, "#fff3c4")
+files["concat-merge"] = svg("0 0 516 212", 450, s)
+
 for name, content in files.items():
     (OUT / f"{name}.svg").write_text(content, encoding="utf-8")
 print(", ".join(sorted(files)))

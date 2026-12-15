@@ -1331,6 +1331,10 @@ fontes: ["31 Leitura e visual de dados"]
 
 CSV quer dizer *comma-separated values*, mas o arquivo pode usar outro separador: ponto e vírgula, barra vertical `|`, tabulação (`.tsv`). Lido sem ajuste, tudo cai numa coluna só.
 
+```desenho sep-coluna
+O mesmo arquivo lido de dois jeitos. Sem avisar o separador, o pandas procura vírgulas, não acha e deixa tudo grudado.
+```
+
 ```python
 column_names = ['country', 'name', 'capacity_mw', 'latitude',
                 'longitude', 'primary_fuel', 'owner']
@@ -1403,12 +1407,14 @@ Em colunas de texto (`object`):
 ```python
 data.describe()                    # só as numéricas
 data['country'].describe()         # uma coluna de texto
-data.describe(include='object')    # todas as de texto
+data.describe(include='object')    # todas as de texto (no pandas 3: include='str')
 data.describe(include='all')       # todas (com NaN onde a medida não se aplica)
 ```
 
-> [!ver] Mais à frente
-> As medidas do `describe` (média, mediana, desvio padrão, quartis) são explicadas no capítulo [4.1 Estatística descritiva](#c4-1).
+> [!dica] Lendo o describe em 10 segundos
+> - **Média longe da mediana (`50%`)?** Tem valor extremo puxando.
+> - **`min` ou `max` absurdo?** Idade 0 ou 999 costuma ser erro ou ausente disfarçado.
+> - **Quartis:** 25% dos dados ficam abaixo do `25%`, e 25% ficam acima do `75%`. O **desvio padrão** diz o quanto os valores se espalham em volta da média. Com calma no [4.1](#c4-1).
 
 ## Ordenando a tabela: sort_values :grafico:
 
@@ -1418,7 +1424,7 @@ As listas do Python se ordenam com `sort` e `sorted` (capítulo [1.4](#c1-4)). N
 df.sort_values('valor')                       # do menor para o maior
 df.sort_values('valor', ascending=False)      # do maior para o menor
 df.sort_values(['bairro', 'valor'],           # primeiro pelo bairro (A→Z)...
-               ascending=[True, False])       # ...e dentro de cada bairro, maior valor primeiro
+               ascending=[True, False])       # ...e, em cada bairro, pelo maior valor
 df['valor'].sort_values()                     # numa Series: igual, sem nome de coluna
 ```
 
@@ -1437,8 +1443,27 @@ df['valor'].sort_values()                     # numa Series: igual, sem nome de 
 >
 > **Os NaN vão para o fim**, na ordem crescente ou decrescente. Para trazer para o começo: `na_position='first'`.
 
+Quer só os maiores? Tem um atalho:
+
+```lado prefira
+nlargest() :: ordenar e cortar
+df.nlargest(3, 'valor')
+---
+(df.sort_values('valor', ascending=False)
+   .head(3))
+===
+**Por quê:** diz o que você quer ("os 3 maiores") e não dá para esquecer o `ascending=False`. Para os menores, `nsmallest()`. Use o `sort_values` quando precisa da tabela toda em ordem.
+```
+
 > [!ex] Ordenando o resultado de um groupby
 > `df.groupby('sabor')['valor'].sum().sort_values(ascending=False)`: o total de cada sabor, do que mais vendeu para o que menos vendeu. É o uso mais comum no dia a dia.
+
+> [!teste] Teste rápido
+> 1. Você leu um CSV e o `df.shape` deu `(500, 1)`. O que deve ter acontecido?
+>
+> 2. Por que `df.sort_values('valor')` seguido de `df.head()` mostra a tabela fora de ordem?
+>
+> *Respostas: 1) O separador não é vírgula, e tudo caiu numa coluna só. Abra o arquivo, veja qual é e passe no `sep=`. 2) O `sort_values` devolveu uma tabela nova que ninguém guardou. Use `df = df.sort_values('valor')`.*
 
 
 # ===== 3.2-ausentes-e-duplicados =====
@@ -1507,10 +1532,14 @@ df_logs['source'] = df_logs['source'].replace('', 'email')
 
 Com `keep_default_na=False`, células vazias viram strings vazias `''` em vez de `NaN`, e aí dá para trocar com `replace`.
 
+```desenho tipos-ausente
+A mesma pesquisa com respostas faltando. Ao acaso (MCAR), só entre os menores de idade (MAR), ou justamente de quem bebe muito (MNAR).
+```
+
 > [!def] Os três tipos de ausente
 > - **MCAR** (*missing completely at random*): falta ao acaso, sem relação com nada.
-> - **MAR** (*missing at random*): a falta depende de outra coluna observada, mas não do próprio valor.
-> - **MNAR** (*missing not at random*): a falta depende do próprio valor. Ex.: menores de 18 sem resposta na pergunta sobre álcool. É o caso mais difícil.
+> - **MAR** (*missing at random*): a falta depende de outra coluna que você tem, e não do próprio valor. Ex.: menores de 18 pulam a pergunta sobre álcool, e a idade está na tabela.
+> - **MNAR** (*missing not at random*): a falta depende do próprio valor. Ex.: quem bebe muito deixa a pergunta em branco. É o caso mais difícil.
 >
 > MCAR e MAR podem ser preenchidos com valor padrão. MNAR pede investigação.
 >
@@ -1597,6 +1626,13 @@ df.drop_duplicates(subset='col_1')      # mantém a primeira ocorrência de cada
 > df_stock.groupby('item_lowercase')['count'].sum()
 > ```
 
+> [!teste] Teste rápido
+> 1. Numa pesquisa, a renda está vazia em 5% dos homens e em 30% das mulheres. Que tipo de ausente isso sugere?
+>
+> 2. Salários: 2, 2, 3, 3 e 40 mil, e um valor faltando. Preencher com média ou mediana?
+>
+> *Respostas: 1) MAR: a falta muda conforme outra coluna que você tem (o gênero). 2) Mediana, que é 3 mil. A média é 10 mil, puxada pelo salário de 40, e ninguém ali ganha perto disso.*
+
 
 # ===== 3.3-filtragem =====
 
@@ -1653,7 +1689,7 @@ Escreve o filtro como texto, mais perto de como você falaria:
 
 ```python
 df.query("jp_sales > 1")[['name', 'jp_sales']]
-df.query("publisher == 'Nintendo'")                   # texto dentro do texto: aspas diferentes
+df.query("publisher == 'Nintendo'")                   # texto: use as outras aspas
 df.query("platform == 'Wii' and genre != 'Sports'")   # and / or / not funcionam aqui
 ```
 
@@ -1737,17 +1773,18 @@ Cada condição entre parênteses. Quando um "ou" está dentro de um "e", ele ga
 
 `serie.where(condição, novo_valor)` **mantém** o valor onde a condição é `True` e **troca** onde é `False`. É o contrário do que a intuição pede, por isso a condição costuma vir invertida.
 
-```python
-# troca 'NES' pelo nome completo: mantém tudo que é diferente de NES
-df['platform'] = df['platform'].where(df['platform'] != 'NES', 'Nintendo Entertainment System')
-
-# mesma coisa com ~
-df['platform'] = df['platform'].where(~(df['platform'] == 'NES'), 'Nintendo Entertainment System')
-
-# agrupa editoras raras em 'other'
-rare = ['Red Flagship', 'Max Five', '989 Sports']
-df['publisher'] = df['publisher'].where(~df['publisher'].isin(rare), 'other')
+```desenho where-porteiro
+O porteiro do where tem a lista de quem FICA. Quem responde True passa igual; quem responde False entra com outro nome.
 ```
+
+```python
+# agrupa editoras raras em 'other': mantém quem NÃO (~) está na lista
+rare = ['Red Flagship', 'Max Five', '989 Sports']
+df['publisher'] = df['publisher'].where(
+    ~df['publisher'].isin(rare), 'other')
+```
+
+Para trocar um valor só, compare os dois jeitos:
 
 ```lado prefira
 .loc :: where()
@@ -1778,6 +1815,13 @@ df['platform'] = df['platform'].where(
 | Fonte externa | lista, dict, Series, DataFrame com `@variavel` no query |
 | Detectar problema | `isna()`, `duplicated()`, `value_counts(dropna=False)` |
 | Substituir ausente/errado | `fillna()`, `.loc[cond, 'col'] = valor`, `where()`, `str.replace()` |
+
+> [!teste] Teste rápido
+> 1. O que está errado em `df[df['year'] > 2000 and df['year'] < 2010]`?
+>
+> 2. `s` tem os valores 5, 0 e 8. O que devolve `s.where(s > 0, 1)`?
+>
+> *Respostas: 1) Fora do `query()` é `&`, e cada condição vai entre parênteses: `df[(df['year'] > 2000) & (df['year'] < 2010)]`. 2) 5, 1 e 8. O `where` mantém quem é maior que 0 e troca o resto.*
 
 
 # ===== 3.4-visualizacao =====
@@ -1815,6 +1859,10 @@ barras comparam categorias; histograma mostra distribuição
 
 ## Gráficos que enganam :alerta:
 
+```desenho eixo-cortado
+Os mesmos números, 95 e 100. Com o eixo começando em 90, uma diferença de 5 parece o dobro.
+```
+
 - Pizza que soma mais de 100%.
 - Eixo Y que não começa no zero e transforma uma variação de 5% numa barra "duas vezes maior".
 - Eixo com espaçamento irregular entre os valores.
@@ -1831,11 +1879,11 @@ df.plot()        # índice no eixo X, cada coluna numérica vira uma linha
 plt.show()       # mostra o gráfico
 ```
 
-O matplotlib é a base. O seaborn é construído em cima dele; o plotly é uma biblioteca separada (gráficos interativos). O `df.plot()` do pandas usa o matplotlib por baixo.
-
-> [!corrigido]
-> No caderno ficou: "dentro do Matplotlib existem Seaborn, Plotly, Pyplot".
-> O certo: `pyplot` é um módulo do matplotlib; o seaborn é **construído em cima** dele; o plotly é uma biblioteca **separada**.
+> [!erro] Erro comum: achar que tudo é matplotlib
+> - **pyplot** é uma parte do matplotlib.
+> - **seaborn** é outra biblioteca, construída **em cima** do matplotlib.
+> - **plotly** é uma biblioteca **separada**, para gráficos interativos.
+> - `df.plot()` do pandas usa o matplotlib por baixo. Por isso o `plt.show()` funciona com ele.
 
 | Parâmetro | Faz o quê |
 |---|---|
@@ -1908,14 +1956,27 @@ de −1 a +1
 
 ```python
 df['height'].corr(df['weight'])     # 0.9166
-df.corr()                           # matriz com todos os pares
-df.corr().loc['male', ['height', 'weight', 'age']]
+df.corr(numeric_only=True)          # matriz com todos os pares de colunas numéricas
+df.corr(numeric_only=True).loc['male', ['height', 'weight', 'age']]
 pd.plotting.scatter_matrix(df, figsize=(9, 9))   # dispersão de todos os pares
+```
+
+Sem o `numeric_only=True`, uma coluna de texto na tabela faz o `corr()` dar erro.
+
+```desenho sorvete-afogamento
+Quem causa os dois é o calor. Proibir sorvete não salvaria ninguém de se afogar.
 ```
 
 > [!erro] Correlação não é causa
 > Venda de sorvete e afogamentos sobem juntos no verão. Um não causa o outro: os dois dependem do calor.
 > A correlação de Pearson também só enxerga relação **linear**. Uma relação em curva pode dar perto de 0.
+
+> [!teste] Teste rápido
+> 1. Você quer mostrar quantos clientes existem em cada faixa de idade. Barras ou histograma? E o total de vendas por cidade?
+>
+> 2. A correlação entre horas de estudo e nota deu −0,9. Quem estuda mais tira nota maior?
+>
+> *Respostas: 1) Idade é número dividido em faixas: histograma. Cidade é categoria: barras. 2) Não. O sinal negativo diz que, nesses dados, quem estudou mais tirou nota menor. Antes de concluir, confira se os dados estão certos: correlação também não prova causa.*
 
 
 # ===== 3.5-tipos-de-dados =====
@@ -1944,7 +2005,7 @@ df.astype('str')                          # o DataFrame todo vira texto (object)
 > `6.01` vira `6`. Antes de converter, confira se a conversão é segura:
 > ```python
 > import numpy as np
-> np.array_equal(df['col1'], df['col1'].astype('int'))   # True: nada muda. False: vai perder informação
+> np.array_equal(df['col1'], df['col1'].astype('int'))   # False: vai perder informação
 > ```
 
 ## to_numeric(): texto para número
@@ -1955,10 +2016,12 @@ Transforma em `int64` ou `float64` conforme o conteúdo (`'1.0'` vira float, `'3
 |---|---|
 | `'raise'` (padrão) | Para tudo com erro |
 | `'coerce'` | Vira `NaN` |
-| `'ignore'` | Fica como está (a coluna continua texto) |
+| `'ignore'` | Ficava como estava. **Não existe mais no pandas 3**: dá erro |
 
 ```python
-df['user_score'] = pd.to_numeric(df['user_score'], errors='coerce')
+numeros = pd.to_numeric(df['user_score'], errors='coerce')
+df.loc[numeros.isna(), 'user_score'].unique()    # 1. olhe o que vai virar NaN
+df['user_score'] = numeros                       # 2. se for só lixo, guarde
 ```
 
 ## to_datetime(): texto para data :calendario:
@@ -1993,18 +2056,40 @@ df['InvoiceDate'].dt.weekday     # dia da semana (0 = segunda)
 pd.DatetimeIndex(df['InvoiceDate']).year   # forma alternativa
 ```
 
+```lado prefira
+.dt na coluna toda :: apply em cada data
+df['InvoiceDate'].dt.year
+---
+df['InvoiceDate'].apply(lambda d: d.year)
+===
+**Por quê:** o `.dt` faz a coluna inteira de uma vez, mais rápido e mais curto. Ele está para as datas como o `.str` está para os textos.
+```
+
 ## Fuso horário :relogio:
 
 - `tz_localize('UTC')`: só **cola a etiqueta** de fuso. A hora não muda.
 - `tz_convert('America/Sao_Paulo')`: **converte** para outro fuso. A hora muda. Só funciona depois do `localize`.
 
+```desenho fuso-relogio
+localize só escreve o fuso no relógio, e os ponteiros não mexem. convert mostra que horas eram em São Paulo naquele mesmo instante.
+```
+
 ```python
 dt = pd.to_datetime('2002-12-20 04:31:00')
 dt_utc = dt.tz_localize('UTC')                     # 04:31+00:00
-dt_sp = dt_utc.tz_convert('America/Sao_Paulo')     # 01:31-03:00 (ou -02:00 no horário de verão da época)
+dt_sp = dt_utc.tz_convert('America/Sao_Paulo')     # 02:31-02:00 (era horário de verão)
 
 df['timestamp'].dt.tz_localize('America/Toronto')  # coluna inteira usa .dt
 ```
+
+Fora do horário de verão, São Paulo fica 3 horas atrás do UTC (`-03:00`). O pandas sabe a regra de cada data, então não faça a conta na mão.
+
+> [!teste] Teste rápido
+> 1. Uma coluna de preços veio como texto porque tem um `'?'` no meio. `astype('float')` resolve?
+>
+> 2. O sistema grava em UTC. Uma compra aparece às 01:00 do dia 10 de junho de 2024. Em que dia ela foi feita em São Paulo?
+>
+> *Respostas: 1) Não, ele para com erro no `'?'`. Use `pd.to_numeric(..., errors='coerce')`, que transforma o `'?'` em `NaN`. 2) No dia 9, às 22:00. Sem converter o fuso, as vendas da noite caem no dia errado.*
 
 
 # ===== 3.6-engenharia-de-caracteristicas =====
@@ -2080,6 +2165,10 @@ df.groupby('score_group')['na_sales'].sum()
 
 Quando a categoria depende de mais de uma coluna, a função recebe a **linha** (uma Series) e lê as colunas pelo nome:
 
+```desenho apply-carimbo
+A função é quem carimba: pega uma linha por vez, lê o ano e o total, e carimba a categoria na coluna nova.
+```
+
 ```python
 def era_sales_group(row):
     year = row['year_of_release']
@@ -2118,6 +2207,13 @@ df['total_sales'] = df.apply(soma, axis=1)
 
 > [!dica] Teste a função antes de aplicar
 > Monte linhas falsas com `pd.Series([1989, 0, 0, 0.6], index=cols)` e chame a função nelas. Se cada uma devolver o esperado, aplique no DataFrame.
+
+> [!teste] Teste rápido
+> 1. Pela função `era_sales_group`, qual é a categoria de um jogo de 2005 que vendeu 3 milhões no total?
+>
+> 2. Você quer a coluna `is_cheap`, que marca os preços abaixo de 10. Precisa de `apply`?
+>
+> *Respostas: 1) `'classic'`: 2005 é menor que 2010, e o total não é menor que 1. 2) Não: `df['is_cheap'] = df['price'] < 10` já devolve `True` ou `False` em cada linha.*
 
 
 # ===== 3.7-transformacoes =====
@@ -2188,14 +2284,18 @@ df.pivot_table(index='genre',
 **Como escolher:** para uma tabela de cruzamento, a `pivot_table` diz com todas as letras o que vai em cada lugar. O `.unstack()` pega o último nível do índice (`platform`) e vira colunas. Sem ele, o `groupby` fica empilhado numa lista só. Em versões novas do pandas, as colunas podem sair em outra ordem, com os mesmos valores.
 ```
 
+## Juntar tabelas: concat ou merge?
+
+```desenho concat-merge
+concat empilha folhas com as mesmas colunas. merge casa as linhas pela coluna em comum.
+```
+
 ## concat(): empilhar
 
 ```python
 pd.concat([rpgs, platformers])                  # um embaixo do outro (axis=0)
 pd.concat([mean_score, num_sales], axis='columns')   # lado a lado, alinhando pelo índice
 ```
-
-Empilhar funciona bem quando os DataFrames têm as mesmas colunas.
 
 ## merge(): juntar por uma chave :chave:
 
@@ -2210,13 +2310,18 @@ df_1.merge(df_2, on='author', how='inner')
 | `'right'` | Tudo da direita; da esquerda, só o que casa |
 | `'outer'` | Tudo dos dois, com `NaN` onde não casou |
 
-- Colunas com o mesmo nome nos dois lados ganham sufixos `_x` e `_y`. Troque com `suffixes=['_1st', '_2nd']`.
+- Colunas com o mesmo nome nos dois lados ganham sufixos `_x` e `_y`. Troque com `suffixes=['_1', '_2']`.
 - Chaves com nomes diferentes: `left_on='authors', right_on='author'`. As duas colunas aparecem no resultado; tire uma com `.drop('author', axis='columns')`.
 - `on=` aceita uma lista para juntar por várias colunas.
 - `join()` é um atalho do `merge` que junta pelo índice.
+- No SQL, o `merge` se chama `JOIN`, e os quatro tipos têm os mesmos nomes. Com desenhos no [7.4](#c7-4).
 
-> [!ver] Mais à frente
-> Os mesmos tipos de junção aparecem no SQL: [7.4 Relacionamento entre tabelas](#c7-4).
+> [!teste] Teste rápido
+> 1. São 12 arquivos de vendas, um por mês, com as mesmas colunas. `concat` ou `merge`?
+>
+> 2. De 100 pedidos, 10 são de clientes fora da tabela `clientes` (uma linha por cliente). Quantas linhas saem de `pedidos.merge(clientes)` com `inner`? E com `left`?
+>
+> *Respostas: 1) `concat`: é empilhar folhas iguais. 2) `inner` dá 90, porque os 10 sem cadastro somem. `left` dá 100, com `NaN` nos dados desses clientes.*
 
 
 # ===== 4.1-estatistica-descritiva =====
