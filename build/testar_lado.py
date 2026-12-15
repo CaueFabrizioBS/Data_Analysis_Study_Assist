@@ -21,7 +21,8 @@ def dados():
         ["2011-03-01", "2011-01-05", "2011-02-01", "2011-04-01", "2011-06-01"])})
     ad = pd.DataFrame({"device_type": ["desktop", "mobile", "desktop", "mobile", "desktop"], "time": [10, N, 20, 4, N]})
     celestial = pd.DataFrame([[1, 2, 3]], columns=["Celestial bodies ", "MIN", " Max Dist"])
-    return dict(pd=pd, np=np, df=df, orders=orders, analytics_data=ad, celestial=celestial, name="Maggie", age=23,
+    tennis = pd.DataFrame({"name": ["Roger Federer", "Roger Federerr", "Roger Fedrer", "Rafael Nadal"]})
+    return dict(pd=pd, np=np, df=df, tennis=tennis, orders=orders, analytics_data=ad, celestial=celestial, name="Maggie", age=23,
                 film_genres=['scifi', 'drama', 'thriller', 'comedy', 'action'],
                 movies_duration=[142, 175], financial_info={'American Express': 93.23, 'Boeing': 178.44, 'Nike': 97.99},
                 comb=math.comb, factorial=math.factorial)
@@ -47,7 +48,7 @@ def py(codigo, extra):
     alvo = re.findall(r"^(total|texto)\b", codigo, flags=re.M)
     if alvo or "texto" in g:
         return g.get("texto", g.get("total"))
-    return [saida.getvalue(), g["df"], g["orders"], g["analytics_data"], g["celestial"]]
+    return [saida.getvalue(), g["df"], g["orders"], g["analytics_data"], g["celestial"], g["tennis"]]
 
 
 def sql(q):
@@ -59,7 +60,7 @@ def sql(q):
 
 
 def igual(a, b):
-    if isinstance(a, list) and len(a) == 5:
+    if isinstance(a, list) and len(a) == 6:
         return all(igual(x, y) for x, y in zip(a, b))
     if isinstance(a, pd.DataFrame):      # ordem das colunas não conta (unstack no pandas novo)
         return a.sort_index(axis=1).equals(b.sort_index(axis=1))

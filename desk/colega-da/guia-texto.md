@@ -780,6 +780,20 @@ financial_info.get('Pepsi')          # None, sem erro
 financial_info.get('Pepsi', -1)      # -1  (valor padrão escolhido por você)
 ```
 
+```lado prefira
+.get() com valor padrão :: testar com if
+price = financial_info.get('Pepsi', 0)
+print(price)
+---
+if 'Pepsi' in financial_info:
+    price = financial_info['Pepsi']
+else:
+    price = 0
+print(price)
+===
+**Por quê:** o `.get()` procura e já traz o plano B na mesma linha. Se a falta da chave for um **erro** que você precisa perceber, use `financial_info['Pepsi']` e deixe o `KeyError` avisar.
+```
+
 ## Adicionando, atualizando e removendo
 
 ```python
@@ -794,19 +808,23 @@ del financial_info['Nike']                       # apaga
 walmart_price = financial_info.pop('Walmart')    # apaga e devolve o valor
 ```
 
-> [!corrigido]
-> No caderno ficou: `financial_info.get['Walt Disney'] == None`.
-> O certo: `get` é método, leva **parênteses**: `.get('Walt Disney')`.
+> [!erro] Erro comum: colchetes no get
+> `get` é um método, então leva **parênteses**: `.get('Walt Disney')`. Colchetes são só para buscar direto: `financial_info['Walt Disney']`. Misturar os dois (`.get[...]`) dá `TypeError`.
 
 ## Agrupar valores por chave
 
 Caso clássico: percorrer uma lista de clientes e juntar as rendas por área. Cada chave guarda uma **lista** de valores.
 
+```desenho gavetas-area
+Cada área é uma gaveta com etiqueta. Chegou um cliente de área nova? Abra uma gaveta. A gaveta já existe? Guarde a renda junto das outras.
+```
+
 ```python
 clients = [
     [32456, 'Jack Wilson', 32, 150000, 'Healthcare'],
     [34591, 'Nina Brown', 45, 250000, 'Telecom'],
-    # ...
+    [35120, 'Alex Smith', 38, 193000, 'Healthcare'],
+    [36004, 'Dana White', 51, 310000, 'Telecom'],
 ]
 
 incomes_per_field = {}                 # 1. dicionário vazio
@@ -816,14 +834,21 @@ for client in clients:                 # 2. uma linha por vez
     if incomes_per_field.get(field) is None:
         incomes_per_field[field] = [income]       # 4. área nova: cria a lista
     else:
-        incomes_per_field[field].append(income)   # 5. área já existe: soma à lista
+        incomes_per_field[field].append(income)   # 5. área já existe: entra na lista
 ```
 
-Resultado: `{'Healthcare': [150000, 193000], 'Telecom': [250000, 310000], ...}`
+Resultado: `{'Healthcare': [150000, 193000], 'Telecom': [250000, 310000]}`
 
 > [!dica] Pense no dia a dia
 > "Quais as frutas favoritas da Maria e do João?" Cada pessoa é uma chave, as frutas são uma lista:
 > `{'Maria': ['banana', 'maçã', 'uva'], 'João': ['pera', 'kiwi', 'melão']}`
+
+> [!teste] Teste rápido
+> 1. `estoque = {'leite': 3}`. O que dão `estoque['pão']` e `estoque.get('pão', 0)`?
+>
+> 2. No agrupamento, o que aconteceria sem o `if`, usando só `incomes_per_field[field] = [income]`?
+>
+> *Respostas: 1) O primeiro dá `KeyError` e o código para; o segundo dá 0. 2) Cada cliente apagaria o anterior da mesma área, e sobraria só a última renda de cada gaveta.*
 
 
 # ===== 2.3-funcoes =====
@@ -849,6 +874,10 @@ def square(x):
     return x ** 2
 
 print(square(5))   # 25
+```
+
+```desenho funcao-liquidificador
+Os ingredientes entram pelos parâmetros, a receita acontece lá dentro e o copo sai pelo return. Troque os ingredientes e use a mesma máquina.
 ```
 
 > [!def] Parâmetro × argumento
@@ -884,10 +913,10 @@ calculate_total_price(10.0, 6)    # 54.0
 O filtro de tabela do Sprint 1 vira uma função reaproveitável:
 
 ```python
-def filter_by_timing(data, target_duration):
+def filter_by_year(data, min_year):
     filtered_result = []
     for row in data:
-        if row[4] > target_duration:     # aqui a tabela tem mais colunas: a 4 é a duração
+        if row[2] > min_year:            # coluna 2 = ano
             filtered_result.append(row)
     return filtered_result
 
@@ -895,7 +924,9 @@ def print_movie_info(data):
     for movie in data:
         print(movie)
 
-print_movie_info(filter_by_timing(movies_info, 180))
+print_movie_info(filter_by_year(movies_info, 1995))     # movies_info: tabela do 1.4
+# ['The Return of the King', 'New Zealand', 2003]
+# ['Good Will Hunting', 'USA', 1997]
 ```
 
 ## Parâmetros com valor padrão e argumentos nomeados
@@ -925,8 +956,33 @@ omelet(cheese=True, eggs_number=3)   # Ovos usados: 3
 print(result)                        # A omelete está pronta!  (a global não mudou)
 ```
 
-> [!erro] print não é return
-> `print` só mostra na tela. Sem `return`, a função devolve `None` e você não consegue guardar o resultado numa variável.
+## print × return :alerta:
+
+`print` **mostra** o resultado na tela. `return` **entrega** o resultado para você guardar e usar depois.
+
+```desenho print-return
+Com print você vê o bolo na vitrine e sai de mãos vazias. Com return você leva o bolo para casa.
+```
+
+```python
+def soma_print(a, b):
+    print(a + b)
+
+def soma_return(a, b):
+    return a + b
+
+x = soma_print(2, 3)      # mostra 5 na tela, mas x vale None
+y = soma_return(2, 3)     # não mostra nada, e y vale 5
+y * 10                    # 50
+x * 10                    # TypeError: não dá para multiplicar None
+```
+
+> [!teste] Teste rápido
+> 1. `calculate_total_price(10.0, 5)` dá 45 ou 50?
+>
+> 2. Sua função faz a conta certa e mostra o valor na tela, mas `total = minha_funcao()` deixa `total` valendo `None`. O que falta?
+>
+> *Respostas: 1) 50. O desconto só vale quando a quantidade **passa** de 5, e 5 não é maior que 5. 2) O `return`. A função só tem `print`.*
 
 
 # ===== 2.4-pandas =====
@@ -984,6 +1040,8 @@ Os nomes dos tipos mudam um pouco do Python para o pandas:
 | `float` | `float64` |
 | `bool` | `bool` |
 
+No pandas 3, a coluna de texto aparece como `str` em vez de `object`. Os exemplos deste guia funcionam igual nos dois.
+
 > [!dica] info() já mostra os ausentes
 > Se a coluna tem 67963 linhas e `info()` mostra `65223 non-null` em `genre`, faltam 2740 valores ali.
 
@@ -1007,7 +1065,21 @@ Os nomes dos tipos mudam um pouco do Python para o pandas:
 
 ## Filtrando com condição (indexação lógica)
 
+Uma tabela pequena, para dar para conferir de cabeça (`total play` são os segundos que a música tocou):
+
+| | user_id | genre | total play |
+|---|---|---|---|
+| **0** | A1 | pop | 200 |
+| **1** | B2 | rock | 15 |
+| **2** | A1 | pop | 100 |
+| **3** | C3 | jazz | 240 |
+| **4** | B2 | pop | 30 |
+
 `df['genre'] == 'pop'` devolve uma Series de `True`/`False`, uma por linha. Colocando isso dentro de `df[...]`, ficam só as linhas `True`:
+
+```desenho mascara-filtro
+A pergunta "é pop?" é feita linha por linha. Quem responde True fica; quem responde False sai. O índice original continua: 0, 2 e 4.
+```
 
 ```python
 df.loc[df.loc[:, 'genre'] == 'pop']   # completo
@@ -1022,14 +1094,14 @@ Operadores: `==`, `!=`, `<`, `>`, `<=`, `>=`.
 Filtra, escolhe a coluna, aplica o cálculo. Dá para fazer em uma linha:
 
 ```python
-# duração média das músicas pop
-df[df['genre'] == 'pop']['total play'].mean()        # 90.37
+# tempo médio das músicas pop: (200 + 100 + 30) / 3
+df[df['genre'] == 'pop']['total play'].mean()        # 110.0
 
 # quantas músicas tocaram MAIS de 180 segundos
-df[df['total play'] > 180]['total play'].count()     # 19065
+df[df['total play'] > 180]['total play'].count()     # 2
 
-# quanto tempo um usuário passou ouvindo
-df[df['user_id'] == '174C0ED6']['total play'].sum()  # 1003.63
+# quanto tempo o usuário A1 passou ouvindo
+df[df['user_id'] == 'A1']['total play'].sum()        # 300
 ```
 
 ```fluxo
@@ -1047,6 +1119,13 @@ somar os True :: filtrar e contar
 ===
 **Por quê:** `True` vale 1 e `False` vale 0, então a soma já é a contagem. Filtre quando você precisa das linhas, e não só de quantas são.
 ```
+
+> [!teste] Teste rápido
+> 1. Na tabela de 5 músicas, quais linhas vêm em `df[df['total play'] < 100]`?
+>
+> 2. `df.loc[1:3]` e `df[1:3]` trazem a mesma coisa?
+>
+> *Respostas: 1) As linhas 1 (15) e 4 (30). A linha 2 tem exatamente 100, e 100 não é menor que 100. 2) Não. O `.loc` traz 1, 2 e 3; o `df[1:3]` traz só 1 e 2.*
 
 
 # ===== 2.5-pre-processamento =====
@@ -1116,6 +1195,10 @@ cholera.isna().sum()    # ausentes por coluna (isna e isnull são a mesma coisa)
 
 Duas saídas: **preencher** ou **remover**.
 
+```desenho fillna-dropna
+Na mesma tabela, fillna(0) tapa o buraco e mantém as 3 linhas; dropna() joga fora a linha inteira do Brasil.
+```
+
 ```python
 # preencher
 cholera['imported_cases'] = cholera['imported_cases'].fillna(0)
@@ -1140,9 +1223,11 @@ df.drop(labels=[0, 2, 5], axis='index')
 | `axis` | Linhas: `0`, `'index'` ou `'rows'`. Colunas: `1` ou `'columns'` |
 | `labels=[...]` | Quais linhas (índice) ou colunas (nome) o `drop` remove |
 
-> [!corrigido]
-> No caderno ficou: "`dropna(subset)` retira as linhas zeradas em todas essas colunas".
-> O certo: tira as linhas com valor **ausente (NaN)** em **qualquer** uma delas. Zero não é ausente.
+> [!erro] Erro comum: achar que dropna tira os zeros
+> `dropna(subset=[...])` tira as linhas com valor **ausente (NaN)** em **qualquer** uma dessas colunas. Zero é um valor como outro: fica na tabela.
+
+> [!erro] Erro comum: preencher tudo com 0
+> "Não informado" é diferente de "zero casos". No desenho, a média sem o Brasil é (10 + 20) / 2 = **15**. Com o 0 no lugar do buraco, cai para 30 / 3 = **10**. Só use 0 quando a falta quer dizer zero mesmo.
 
 > [!regra] Ordem sugerida
 > 1. `fillna` no que dá para preencher.
@@ -1168,20 +1253,40 @@ drop_duplicates() → reset_index() → drop=True
 
 Mesma coisa escrita diferente: `'Roger Federer'`, `'Roger Federerr'`, `'Roger Fedrer'`.
 
+```desenho crachas-federer
+Para você é a mesma pessoa; para o pandas são três. O replace troca as grafias erradas pela certa, e os títulos se somam.
+```
+
 ```python
 tennis['name'].unique()     # lista os valores distintos: é aqui que você enxerga o erro
 tennis['name'].nunique()    # quantos são
 ```
 
-Corrija com `replace`. Para vários erros, uma função:
+Corrija com `replace`:
+
+```lado prefira
+replace com a lista :: um replace por vez
+tennis['name'] = tennis['name'].replace(
+    ['Roger Federerr', 'Roger Fedrer'],
+    'Roger Federer')
+---
+wrong = ['Roger Federerr', 'Roger Fedrer']
+for w in wrong:
+    tennis['name'] = tennis['name'].replace(
+        w, 'Roger Federer')
+===
+**Por quê:** o `replace` aceita a lista inteira de erros de uma vez, então o `for` sobra.
+```
+
+Para reaproveitar em outras colunas e tabelas, o curso põe isso numa função:
 
 ```python
 def replace_wrong_values(df, column, wrong_values, correct_value):
-    for wrong_value in wrong_values:
-        df[column] = df[column].replace(wrong_value, correct_value)
+    df[column] = df[column].replace(wrong_values, correct_value)
     return df
 
-tennis = replace_wrong_values(tennis, 'name', ['Roger Federerr', 'Roger Fedrer'], 'Roger Federer')
+tennis = replace_wrong_values(
+    tennis, 'name', ['Roger Federerr', 'Roger Fedrer'], 'Roger Federer')
 ```
 
 ## Agrupamento (groupby) :caixa:
@@ -1199,8 +1304,17 @@ exoplanet.groupby('discovered')['radius'].mean()      # raio médio por ano
 
 `groupby` sozinho não mostra nada (só `<DataFrameGroupBy object>`). Precisa de um cálculo depois: `count`, `sum`, `mean`...
 
-> [!ver] Mais à frente
-> O [Sprint 3](#c3-1) volta a esses temas com mais ferramentas: `value_counts`, `isin`, `query`, `where`, tipos de ausentes e `merge`.
+> [!dica] O que o Sprint 3 acrescenta
+> - `value_counts()` conta quantas vezes cada valor aparece. Bom para achar grafias erradas.
+> - `isin()` e `query()` filtram com menos código.
+> - `merge()` junta duas tabelas por uma coluna em comum. Começa no [3.1](#c3-1).
+
+> [!teste] Teste rápido
+> 1. Uma coluna de idade tem valores `0` e `?`. O `isna().sum()` mostra 0 ausentes. Está tudo certo?
+>
+> 2. Depois de `df.drop_duplicates()`, o `df` continua com as linhas repetidas. Por quê?
+>
+> *Respostas: 1) Não. O ausente está disfarçado, e o `isna()` só pega `NaN` e `None`. Olhe os valores com `unique()`. 2) O método devolve uma cópia. Guarde: `df = df.drop_duplicates()`.*
 
 
 # ===== 3.1-leitura-e-visao-geral =====

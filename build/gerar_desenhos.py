@@ -831,6 +831,92 @@ s += f'<path d="M14 128 v-10 q0 -3 4 -3 l5 -10 h20 l6 10 q8 0 8 5 v8 z" fill="{B
 s += t(4, 92, "weather = 'sol'", B, 15) + t(282, 24, "item = 'chapéu'", G, 17, "middle") + traco("M282 30 v16", G, 2)
 files["if-estrada"] = svg("0 0 514 200", 480, s)
 
+# ---------- 51. gavetas por área (2.2)
+s = t(84, 20, "clientes", K, 15, "middle")
+for i, (n, v, c, f) in enumerate((("Jack", "150000", G, "#f0fdf4"), ("Nina", "250000", B, "#eef4ff"), ("Alex", "193000", G, "#f0fdf4"), ("Dana", "310000", B, "#eef4ff"))):
+    y = 30 + i * 42
+    s += ret(10, y, 150, 34, c, f, 8, 2) + f'<circle cx="28" cy="{y + 13}" r="5" fill="none" stroke="{c}" stroke-width="2"/>' + traco(f"M19 {y + 28} q0 -9 9 -9 q9 0 9 9", c, 2)
+    s += t(46, y + 22, n, K, 15) + t(152, y + 22, v, K, 15, "end")
+    alvo = 72 if c == G else 152
+    s += traco(f"M168 {y + 17} C214 {y + 17} 212 {alvo} 252 {alvo} M245 {alvo - 6} l8 6 -8 6", c, 2.2)
+s += ret(264, 24, 246, 176, K, "#f4f6f9", 8, 3)
+for y, n, v, c, f in ((34, "Healthcare", "[150000, 193000]", G, "#f0fdf4"), (116, "Telecom", "[250000, 310000]", B, "#eef4ff")):
+    s += ret(274, y, 226, 74, c, f, 6, 2.5) + ret(337, y + 8, 100, 24, Y, "#fffbea", 4, 2) + t(387, y + 25, n, K, 15, "middle")
+    s += t(387, y + 52, v, c, 17, "middle") + traco(f"M371 {y + 64} h32", K, 3)
+s += t(387, 220, "chave = etiqueta, valor = lista", K, 14, "middle")
+files["gavetas-area"] = svg("0 0 520 230", 480, s)
+
+# ---------- 52. função como liquidificador (2.3)
+s = ret(14, 40, 132, 34, B, "#eef4ff", 8, 2) + t(80, 62, "price = 20", K, 15, "middle") + ret(14, 92, 132, 34, P, "#f7f0fb", 8, 2) + t(80, 114, "quantity = 20", K, 15, "middle")
+s += t(80, 26, "parâmetros", B, 15, "middle")
+s += traco("M152 57 C200 50 262 -10 274 36 M267 29 l7 8 6 -9", B) + traco("M152 109 C196 104 206 8 246 36 M236 35 l10 2 -1 -10", P)
+s += f'<path d="M222 42 h78 l-10 84 h-58 z" fill="#f4f8ff" stroke="{K}" stroke-width="3" stroke-linejoin="round"/>' + f'<path d="M226 74 q17 -9 35 0 t35 0 l-6 50 h-58 z" fill="#ffd9b0"/>' + traco("M297 58 q28 0 22 28 q-4 22 -28 22", K, 3)
+s += traco("M252 104 l18 -10 M252 94 l18 10", K, 2.5)
+s += f'<path d="M230 128 h62 l10 42 h-82 z" fill="#dfe5ee" stroke="{K}" stroke-width="3" stroke-linejoin="round"/><circle cx="261" cy="150" r="8" fill="{G}" stroke="{K}" stroke-width="2"/>'
+s += t(261, 192, "calculate_total_price", K, 15, "middle") + flecha(330, 130, 388, G) + t(358, 116, "return", G, 16, "middle")
+s += f'<path d="M404 84 h64 l-8 86 h-48 z" fill="#fff" stroke="{G}" stroke-width="3" stroke-linejoin="round"/><path d="M408 104 h56 l-6 63 h-44 z" fill="#ffd9b0"/>' + traco("M440 82 l12 -32 h14", R, 3)
+s += t(436, 142, "360.0", K, 18, "middle") + t(436, 192, "resultado", G, 15, "middle")
+files["funcao-liquidificador"] = svg("0 0 510 202", 470, s)
+
+# ---------- 53. print x return (2.3)
+def bolo(cx, y):
+    return (ret(cx - 32, y - 34, 64, 34, "#b5651d", "#fdebd3", 5, 2.5) + f'<path d="M{cx - 32} {y - 28} q0 -10 8 -10 h48 q8 0 8 10 q-8 10 -16 0 q-8 10 -16 0 q-8 10 -16 0 q-8 10 -16 0 z" fill="#ffd0dc" stroke="{R}" stroke-width="2"/>'
+            + f'<circle cx="{cx}" cy="{y - 43}" r="5" fill="{R}"/>' + t(cx, y - 6, "5", K, 17, "middle"))
+def pessoa(cx, y, c, braco):
+    return (f'<circle cx="{cx}" cy="{y}" r="12" fill="#fff" stroke="{c}" stroke-width="2.5"/><circle cx="{cx - 4}" cy="{y - 1}" r="1.7" fill="{K}"/><circle cx="{cx + 4}" cy="{y - 1}" r="1.7" fill="{K}"/>'
+            + traco(f"M{cx} {y + 12} v36 M{cx} {y + 48} l-11 24 M{cx} {y + 48} l11 24 " + braco, c))
+s = t(118, 22, "print", R, 20, "middle") + ret(20, 42, 110, 92, K, "#f4f8ff", 6, 3) + bolo(75, 122) + traco("M34 60 l14 -10 M34 74 l28 -20", "#b9c6dd", 2) + traco("M12 136 h126", K, 4)
+s += pessoa(182, 76, R, "M182 98 l-14 14 M182 98 l14 14") + traco("M178 84 q4 -4 8 0", K, 1.8) + t(118, 172, "olha, mas não leva", K, 15, "middle") + t(118, 194, "x = None", R, 17, "middle")
+s += traco("M258 16 V196", "#cfd6e2", 1.5, 'stroke-dasharray="4 6"')
+s += t(390, 22, "return", G, 20, "middle") + pessoa(340, 76, G, "M340 100 l34 8 M340 106 l34 14") + traco("M336 81 q4 4 8 0", K, 1.8) + bolo(410, 116) + traco("M372 118 h76", K, 4)
+s += t(390, 172, "leva para casa e usa", K, 15, "middle") + t(390, 194, "y = 5", G, 17, "middle")
+files["print-return"] = svg("0 0 510 204", 450, s)
+
+# ---------- 54. máscara True/False (2.4)
+linhas = (("0", "pop", "200"), ("1", "rock", "15"), ("2", "pop", "100"), ("3", "jazz", "240"), ("4", "pop", "30"))
+s = t(92, 20, "df", K, 16, "middle") + t(247, 20, "é pop?", P, 16, "middle") + t(430, 20, "df[df['genre'] == 'pop']", G, 15, "middle")
+for x0 in (10, 346):
+    s += cel(x0, 30, 26, "", "#eceff4") + cel(x0 + 26, 30, 64, "genre", "#eceff4") + cel(x0 + 90, 30, 78, "total play", "#eceff4")
+k = 0
+for i, (a, b, c) in enumerate(linhas):
+    y, sim = 54 + i * 24, b == "pop"
+    f = "#f0fdf4" if sim else "#fff"
+    s += cel(10, y, 26, a, f) + cel(36, y, 64, b, f) + cel(100, y, 78, c, f)
+    s += cel(214, y, 66, "True" if sim else "False", "#d9f5e0" if sim else "#ffe3e0", G if sim else R)
+    if sim:
+        yy = 54 + k * 24
+        s += cel(346, yy, 26, a, "#f0fdf4") + cel(372, yy, 64, b, "#f0fdf4") + cel(436, yy, 78, c, "#f0fdf4")
+        s += traco(f"M284 {y + 12} C314 {y + 12} 312 {yy + 12} 340 {yy + 12}", G, 2.2)
+        k += 1
+    else:
+        s += traco(f"M288 {y + 7} l10 10 M298 {y + 7} l-10 10", R, 2.2)
+s += flecha(184, 114, 208, P) + t(430, 152, "ficaram 3 das 5 linhas", K, 14, "middle")
+files["mascara-filtro"] = svg("0 0 520 182", 490, s)
+
+# ---------- 55. fillna x dropna (2.5)
+def tabcasos(x, y, dados, cor="#eceff4"):
+    o = cel(x, y, 70, "país", cor) + cel(x + 70, y, 62, "casos", cor)
+    for i, (a, b, f, c) in enumerate(dados):
+        o += cel(x, y + 24 + i * 24, 70, a, "#fff") + cel(x + 70, y + 24 + i * 24, 62, b, f, c)
+    return o
+s = tabcasos(14, 56, (("França", "10", "#fff", K), ("Brasil", "NaN", "#ffe3e0", R), ("China", "20", "#fff", K)))
+s += traco("M156 92 C200 88 200 50 246 48 M238 42 l9 6 -8 7", B) + traco("M156 116 C200 120 200 160 246 162 M239 155 l8 7 -9 6", R)
+s += t(160, 50, "fillna(0)", B, 17) + t(160, 172, "dropna()", R, 17)
+s += tabcasos(262, 4, (("França", "10", "#fff", K), ("Brasil", "0", "#dce7ff", B), ("China", "20", "#fff", K)))
+s += tabcasos(262, 124, (("França", "10", "#fff", K), ("China", "20", "#fff", K)))
+s += t(410, 48, "3 linhas", B, 15) + t(410, 68, "média 10", K, 15) + t(410, 154, "2 linhas", R, 15) + t(410, 174, "média 15", K, 15)
+files["fillna-dropna"] = svg("0 0 500 202", 440, s)
+
+# ---------- 56. três crachás do Federer (2.5)
+def cracha(x, y, nome, n, c, f, w=132):
+    return (traco(f"M{x + w / 2 - 16} {y - 14} L{x + w / 2} {y + 4} L{x + w / 2 + 16} {y - 14}", "#9aa3b2", 2.5) + ret(x, y, w, 76, c, f, 9, 2.5)
+            + f'<circle cx="{x + w / 2}" cy="{y + 20}" r="9" fill="#fff" stroke="{c}" stroke-width="2"/>' + traco(f"M{x + w / 2 - 16} {y + 42} q0 -12 16 -12 q16 0 16 12", c, 2)
+            + t(x + w / 2, y + 58, nome, K, 15, "middle") + t(x + w / 2, y + 95, n, c, 15, "middle"))
+s = cracha(8, 22, "Roger Federer", "5 títulos", G, "#f0fdf4", 108) + cracha(122, 22, "Roger Federerr", "2 títulos", R, "#fef2f2", 108) + cracha(236, 22, "Roger Fedrer", "1 título", R, "#fef2f2", 108)
+s += flecha(350, 60, 400, K) + t(375, 48, "replace", K, 14, "middle") + cracha(408, 22, "Roger Federer", "8 títulos", G, "#f0fdf4", 108)
+s += t(176, 142, "nunique() = 3", R, 16, "middle") + t(462, 142, "nunique() = 1", G, 16, "middle")
+files["crachas-federer"] = svg("0 0 524 152", 490, s)
+
 for name, content in files.items():
     (OUT / f"{name}.svg").write_text(content, encoding="utf-8")
 print(", ".join(sorted(files)))
