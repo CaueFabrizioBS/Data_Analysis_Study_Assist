@@ -445,6 +445,89 @@ s += t(380, 172, "jan não tem mês", R, 14) + t(380, 190, "anterior: NULL", R, 
 s += t(20, 150, "ORDER BY mes dentro do OVER diz quem é \"a linha de cima\".", K, 14)
 files["lag-janela"] = svg("0 0 520 200", 480, s)
 
+# ---------- 26. requisição como pedido no restaurante (7.1)
+s = boneco(40, B).replace('cy="120"', 'cy="80"').replace(" 130 v30", " 90 v30").replace(" 140 l", " 100 l").replace(" 160 l", " 120 l")
+s += t(40, 160, "você", B, 14, "middle") + t(40, 178, "(Python)", B, 12, "middle")
+s += f'<rect x="380" y="40" width="120" height="100" rx="10" fill="#f4f6f9" stroke="{K}" stroke-width="2.5"/>'
+s += f'<path d="M400 70 h80 M400 90 h60 M400 110 h70" stroke="#c3c9d4" stroke-width="3" stroke-linecap="round"/>'
+s += t(440, 160, "servidor do site", K, 14, "middle") + t(440, 178, "(a cozinha)", K, 12, "middle")
+s += f'<path d="M80 62 H360" stroke="{P}" stroke-width="2.5"/><path d="M352 55 l10 7 -10 7" fill="none" stroke="{P}" stroke-width="2.5"/>'
+s += t(220, 52, "requests.get(url) = o pedido", P, 15, "middle")
+s += f'<path d="M370 118 H90" stroke="{G}" stroke-width="2.5"/><path d="M98 111 l-10 7 10 7" fill="none" stroke="{G}" stroke-width="2.5"/>'
+s += t(230, 108, "resposta: 200 + o HTML (o prato)", G, 15, "middle")
+s += t(230, 146, "404 = não tem isso no cardápio", R, 14, "middle") + t(230, 166, "500 = deu problema na cozinha", R, 14, "middle")
+files["web-garcom"] = svg("0 0 520 190", 470, s)
+
+# ---------- 27. WHERE e SELECT como peneira (7.2)
+livros = [("It", "King", "1138"), ("Carrie", "King", "199"), ("Duna", "Herbert", "896"), ("Coraline", "Gaiman", "162")]
+s = t(10, 18, "books", B, 14)
+for j, h in enumerate(["name", "author", "pages"]):
+    s += cel(10 + j * 64, 26, 64, h, "#eef4ff", B)
+for i, row in enumerate(livros):
+    keep = int(row[2]) > 700
+    for j, v in enumerate(row):
+        s += cel(10 + j * 64, 50 + i * 24, 64, v, "#fff", K if keep else "#9aa3b2", "#c3c9d4")
+    if not keep:
+        s += f'<path d="M14 {62 + i * 24} H198" stroke="{R}" stroke-width="2"/>'
+s += f'<path d="M150 156 v0" />' + t(10, 166, "WHERE pages &gt; 700", R, 15) + t(10, 186, "risca as LINHAS que não passam", R, 13)
+s += f'<path d="M214 86 h46" stroke="{K}" stroke-width="2.5"/><path d="M254 80 l8 6 -8 6" fill="none" stroke="{K}" stroke-width="2.5"/>'
+s += t(282, 42, "SELECT name, author", G, 15)
+s += cel(282, 50, 80, "name", "#f0fdf4", G) + cel(362, 50, 80, "author", "#f0fdf4", G)
+s += cel(282, 74, 80, "It") + cel(362, 74, 80, "King")
+s += cel(282, 98, 80, "Duna") + cel(362, 98, 80, "Herbert")
+s += t(282, 146, "e o SELECT escolhe", G, 13) + t(282, 164, "as COLUNAS que aparecem", G, 13)
+files["where-peneira"] = svg("0 0 520 195", 470, s)
+
+# ---------- 28. retenção x cancelamento do Minder (8.2)
+ativos = [1000, 700, 500, 550]
+s = f'<path d="M40 20 V170 H330" fill="none" stroke="{K}" stroke-width="2"/>'
+for i, a in enumerate(ativos):
+    x = 60 + i * 68; h = a * 0.11
+    s += f'<rect x="{x}" y="{170 - h}" width="44" height="{h}" rx="4" fill="#eef4ff" stroke="{B}" stroke-width="2.5"/>'
+    s += t(x + 22, 165 - h, f"{a:,}".replace(",", "."), K, 13, "middle") + t(x + 22, 188, f"sem {i}", K, 13, "middle")
+    s += t(x + 22, 30, f"{round(a / 10)}%", G, 14, "middle")
+    if i:
+        ch = (a / ativos[i - 1] - 1) * 100
+        s += t(x + 22, 208, f"{ch:+.1f}%".replace(".", ","), R if ch < 0 else G, 13, "middle")
+s += t(346, 34, "verde: retenção", G, 14) + t(346, 52, "(÷ semana 0)", G, 12)
+s += t(346, 84, "vermelho: cancelamento", R, 14) + t(346, 102, "(÷ semana anterior)", R, 12)
+s += t(346, 140, "a sem 3 cresceu:", P, 13) + t(346, 158, "gente voltou", P, 13)
+files["retencao-minder"] = svg("0 0 520 216", 470, s)
+
+# ---------- 29. ponto de equilíbrio da bicicleta (8.3)
+X = lambda n: 50 + n * 1.6
+Yv = lambda v: 170 - (v + 3000) * 0.022
+s = f'<path d="M50 20 V180 M50 {Yv(0)} H380" fill="none" stroke="{K}" stroke-width="2"/>'
+s += t(386, Yv(0) + 5, "0", K, 13)
+s += f'<path d="M{X(0)} {Yv(-3000)} L{X(200)} {Yv(3000)}" stroke="{B}" stroke-width="3"/>'
+s += f'<circle cx="{X(100)}" cy="{Yv(0)}" r="6" fill="{Y}" stroke="{K}" stroke-width="1.5"/>'
+s += t(X(100) + 12, Yv(0) + 22, "100 bicicletas: zera", "#b98900", 14)
+s += f'<circle cx="{X(50)}" cy="{Yv(-1500)}" r="4" fill="{R}"/>' + t(X(50) + 12, Yv(-1500) + 16, "50 vendas: −1.500", R, 13)
+s += t(X(200) - 4, Yv(3000) - 10, "200 vendas: +3.000", G, 13, "end")
+s += t(X(0) + 6, Yv(-3000) + 18, "0 vendas: −3.000 (os fixos)", R, 12)
+s += t(398, 60, "cada bicicleta", B, 14) + t(398, 78, "sobra 30", B, 14)
+s += t(398, 110, "lucro =", K, 14) + t(398, 128, "30 × vendas", K, 14) + t(398, 146, "− 3.000", K, 14)
+files["equilibrio-bicicleta"] = svg("0 0 520 200", 470, s)
+
+# ---------- 30. semana com 4 pessoas: DAU x WAU (8.4)
+dias = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
+gente = [("Ana", B, [0, 2, 4]), ("Bia", G, [0, 1]), ("Caio", P, [6]), ("Duda", R, [1, 3, 5])]
+s = ""
+for j, d in enumerate(dias):
+    s += t(110 + j * 44, 22, d, K, 13, "middle")
+for i, (n, c, ds) in enumerate(gente):
+    y = 44 + i * 26
+    s += t(20, y + 5, n, c, 14)
+    for j in range(7):
+        s += f'<circle cx="{110 + j * 44}" cy="{y}" r="8" fill="{c if j in ds else "none"}" stroke="{c if j in ds else "#e2e6ee"}" stroke-width="1.5"/>'
+dau = [sum(j in ds for _, _, ds in gente) for j in range(7)]
+for j, v in enumerate(dau):
+    s += t(110 + j * 44, 160, v, K, 14, "middle")
+s += t(20, 160, "DAU", K, 14)
+s += t(20, 188, "9 acessos na semana, mas só 4 pessoas: WAU = 4. DAU médio = 9 ÷ 7 ≈ 1,3", K, 13)
+s += t(430, 60, "grude =", P, 14) + t(430, 78, "1,3 ÷ 4", P, 14) + t(430, 96, "≈ 32%", P, 14)
+files["dau-wau-semana"] = svg("0 0 520 200", 470, s)
+
 for name, content in files.items():
     (OUT / f"{name}.svg").write_text(content, encoding="utf-8")
 print(", ".join(sorted(files)))

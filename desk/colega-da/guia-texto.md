@@ -11,7 +11,7 @@ title: A profissão e o Jupyter Notebook
 fontes: ["11 Conheça sua nova profissão"]
 ---
 
-## O que faz um analista de dados
+## O que faz um analista de dados :lupa:
 
 O analista pega dados brutos e transforma em algo que outra pessoa entende e usa para decidir. Num projeto, o caminho costuma ser este:
 
@@ -23,7 +23,7 @@ O analista pega dados brutos e transforma em algo que outra pessoa entende e usa
 Coleta de requisitos → Combinação de dados → Preparação dos dados → Análise
 ```
 
-## Jupyter Notebook
+## Jupyter Notebook :notebook:
 
 É um documento interativo onde código, texto e gráficos ficam juntos. É a ferramenta padrão para explorar um conjunto de dados e apresentar os insights.
 
@@ -48,7 +48,7 @@ title: Variáveis, tipos de dados e operações aritméticas
 fontes: ["12 Variáveis, tipos de dados e Operações Aritméticas"]
 ---
 
-## Variáveis
+## Variáveis :caixa:
 
 Uma variável é um nome que guarda um valor. Em vez de digitar `3.14159265358979` toda hora, você guarda em `pi` e usa o nome. Menos chance de erro de digitação e código mais limpo.
 
@@ -150,14 +150,14 @@ float('Olá, mundo!')                  # ValueError: só converte texto que pare
 > `14 % 3`: o maior múltiplo de 3 que cabe em 14 é 12 (3 × 4). Sobra 14 − 12 = **2**.
 > `7 % 4`: cabe 4 uma vez, sobra **3**. `10 % 2` sobra **0** (divisão exata, é assim que se testa se um número é par).
 
-## Porcentagem e "parcela"
+## Porcentagem e "parcela" :moeda:
 
 Porcentagem é `parte / todo * 100`. Leia o enunciado com calma:
 
 - "Qual a **parcela** de falantes nativos no total?" → divisão: `64.8 / 67.8 = 0.956` (95,6% são nativos).
 - "Do total, quantos **não** são nativos?" → subtração: `67.8 - 64.8 = 3.0` milhões.
 
-## Mensagens de erro
+## Mensagens de erro :alerta:
 
 | Erro | Causa típica |
 |---|---|
@@ -190,7 +190,7 @@ title: Strings
 fontes: ["13 Strings"]
 ---
 
-## Criando strings
+## Criando strings :aspas:
 
 String é texto entre aspas. Se o texto tem aspa simples dentro, envolva com aspas duplas: `"quero um copo d'água"`.
 
@@ -288,7 +288,7 @@ title: Listas
 fontes: ["14 Listas"]
 ---
 
-## O básico
+## O básico :lista:
 
 Lista é uma coleção ordenada entre colchetes. Pode misturar tipos e até ter listas dentro.
 
@@ -347,7 +347,7 @@ Os dois aceitam `reverse=True` para ordem decrescente.
 
 Strings são ordenadas pela tabela de caracteres: espaço e a maior parte da pontuação, depois números, depois maiúsculas (A→Z), depois minúsculas (a→z). Por isso `'banana'` vem depois de `'Zebra'`.
 
-## Listas aninhadas (tabelas)
+## Listas aninhadas (tabelas) :buraco:
 
 Uma lista de listas funciona como tabela: cada sublista é uma linha.
 
@@ -391,7 +391,7 @@ title: Ciclos (for e while)
 fontes: ["15 Ciclos"]
 ---
 
-## for
+## for :ciclo:
 
 Repete um bloco de código para cada item de uma lista (ou caractere de uma string). Em vez de cinco `print(film_genres[0])`, `print(film_genres[1])`..., você escreve:
 
@@ -437,7 +437,7 @@ for row in movies_info:
 > No caderno ficou: "`variável[][]`: primeiro coluna, depois linha".
 > O certo: primeiro a **linha**, depois a **coluna**.
 
-## while
+## while :relogio:
 
 Repete **enquanto** uma condição for verdadeira. Usado quando você não sabe quantas voltas vão ser.
 
@@ -516,7 +516,7 @@ Devolvem `True` ou `False`:
 - `.isdigit()`: só tem dígitos.
 - `.isalpha()`: só tem letras. Espaço ou pontuação já dão `False`.
 
-## if / elif / else
+## if / elif / else :bifurca:
 
 ```python
 weather = 'chuva'
@@ -588,7 +588,7 @@ title: Dicionários
 fontes: ["22 Dicionários"]
 ---
 
-## O que é
+## O que é :chave:
 
 Dicionário guarda pares **chave: valor**. Parece uma lista, só que em vez de buscar pela posição (`lista[0]`), você busca pelo nome (`dic['SU2222']`).
 
@@ -694,7 +694,7 @@ print(square(5))   # 25
 > [!def] Parâmetro × argumento
 > **Parâmetro** é o nome na definição (`x` em `def square(x)`). **Argumento** é o valor que você passa na chamada (`5` em `square(5)`).
 
-## Por que usar: tirar repetição
+## Por que usar: tirar repetição :engrenagem:
 
 Sem função, a mesma regra se repete para cada item ("desconto de 10% se a quantidade passar de 5"):
 
@@ -779,7 +779,7 @@ title: Biblioteca pandas
 fontes: ["24 Biblioteca Pandas"]
 ---
 
-## DataFrame
+## DataFrame :panda:
 
 pandas é a biblioteca para trabalhar com tabelas grandes. A tabela se chama **DataFrame**: linhas com um **índice** (0, 1, 2...) e colunas com nome. Uma coluna sozinha é uma **Series**.
 
@@ -804,7 +804,7 @@ df = pd.read_excel('/datasets/music_log.xlsx')  # Excel
 
 No CSV, a primeira linha vira o nome das colunas e cada vírgula separa uma coluna.
 
-## Primeira olhada
+## Primeira olhada :lupa:
 
 | Comando | Mostra |
 |---|---|
@@ -887,7 +887,7 @@ title: Pré-processamento de dados
 fontes: ["25 Pré-processamentos"]
 ---
 
-## Por que limpar antes de analisar
+## Por que limpar antes de analisar :vassoura:
 
 Pré-processamento é a limpeza: renomear colunas, tratar ausentes, tirar duplicados. A regra é **GIGO** (*garbage in, garbage out*): dado ruim na entrada dá resultado ruim na saída, por melhor que seja a análise.
 
@@ -923,7 +923,7 @@ for old_name in celestial.columns:
 celestial.columns = new_col_names
 ```
 
-## Valores ausentes
+## Valores ausentes :buraco:
 
 O esperado é aparecer como `NaN` (colunas numéricas) ou `None` (colunas `object`). Mas às vezes o ausente vem disfarçado: `0`, `?`, `NN`, `n/a`. Esses o `isna()` não pega.
 
@@ -1001,7 +1001,7 @@ def replace_wrong_values(df, column, wrong_values, correct_value):
 tennis = replace_wrong_values(tennis, 'name', ['Roger Federerr', 'Roger Fedrer'], 'Roger Federer')
 ```
 
-## Agrupamento (groupby)
+## Agrupamento (groupby) :caixa:
 
 Três passos: **dividir** a tabela por grupos, **aplicar** um cálculo em cada grupo, **combinar** os resultados.
 
@@ -1067,7 +1067,7 @@ df_products.sort_values('id')          # ordena pela coluna id
 df_categories = pd.read_excel('/datasets/product_reviews.xlsx', sheet_name=-1)
 ```
 
-## Primeira olhada
+## Primeira olhada :lupa:
 
 ```python
 data.info()                 # sempre o primeiro comando num DataFrame novo
@@ -1113,7 +1113,7 @@ data.describe(include='all')       # todas (com NaN onde a medida não se aplica
 > [!ver] Mais à frente
 > As medidas do `describe` (média, mediana, desvio padrão, quartis) são explicadas no capítulo [4.1 Estatística descritiva](#c4-1).
 
-## Ordenando a tabela: sort_values
+## Ordenando a tabela: sort_values :grafico:
 
 As listas do Python se ordenam com `sort` e `sorted` (capítulo [1.4](#c1-4)). No pandas, tabela e Series se ordenam com **`sort_values`**.
 
@@ -1154,7 +1154,7 @@ title: Valores ausentes e duplicados
 fontes: ["32 Valores ausentes e duplicados"]
 ---
 
-## NaN × None
+## NaN × None :buraco:
 
 | | `NaN` | `None` |
 |---|---|---|
@@ -1263,7 +1263,7 @@ purchases = df_logs.groupby('source')['purchase'].sum()
 conversion = purchases / visits      # divide grupo a grupo
 ```
 
-## Duplicados
+## Duplicados :alerta:
 
 **Achar:**
 
@@ -1333,7 +1333,7 @@ df.loc['state 1':'state 3', 'flower':'insect']          # intervalos
 df.iloc[[0, 2], 1:]                                     # linhas 0 e 2, da coluna 1 em diante
 ```
 
-## Máscara: filtrar e escolher colunas
+## Máscara: filtrar e escolher colunas :funil:
 
 ```python
 mask = df['jp_sales'] >= 1
@@ -1422,7 +1422,7 @@ df['publisher'] = df['publisher'].where(~df['publisher'].isin(rare), 'other')
 > [!erro] str.replace troca pedaços
 > `df['platform'].str.replace('NES', '...')` também mexe em `'SNES'`, que vira `'S...'`. Para trocar o valor inteiro, use `where`, `.loc[condição, 'col'] = valor` ou `replace` sem o `.str`.
 
-## Arsenal do pandas (mapa dos capítulos 2.4 a 3.3)
+## Arsenal do pandas (mapa dos capítulos 2.4 a 3.3) :panda:
 
 | Missão | Ferramenta |
 |---|---|
@@ -1451,7 +1451,7 @@ Gráfico tem dois usos: **analisar** (enxergar padrões que a tabela esconde) e 
 
 Regra dos eixos: a **variável independente** (a causa, o que muda por conta própria, como o tempo) vai no eixo X. A **dependente** (o efeito) vai no Y.
 
-## Qual gráfico usar
+## Qual gráfico usar :grafico:
 
 | Gráfico | Use para | pandas |
 |---|---|---|
@@ -1468,7 +1468,7 @@ barras comparam categorias; histograma mostra distribuição
 > [!comp] Barras × histograma
 > Barras comparam categorias, e você pode reordenar as barras como quiser. No histograma, o eixo X é a própria variável dividida em faixas (*bins*), as barras se encostam e a ordem é fixa.
 
-## Gráficos que enganam
+## Gráficos que enganam :alerta:
 
 - Pizza que soma mais de 100%.
 - Eixo Y que não começa no zero e transforma uma variação de 5% numa barra "duas vezes maior".
@@ -1616,7 +1616,7 @@ Transforma em `int64` ou `float64` conforme o conteúdo (`'1.0'` vira float, `'3
 df['user_score'] = pd.to_numeric(df['user_score'], errors='coerce')
 ```
 
-## to_datetime(): texto para data
+## to_datetime(): texto para data :calendario:
 
 ```python
 df['InvoiceDate'] = pd.to_datetime(df['InvoiceDate'], format='%Y-%m-%dT%H:%M:%SZ')
@@ -1648,7 +1648,7 @@ df['InvoiceDate'].dt.weekday     # dia da semana (0 = segunda)
 pd.DatetimeIndex(df['InvoiceDate']).year   # forma alternativa
 ```
 
-## Fuso horário
+## Fuso horário :relogio:
 
 - `tz_localize('UTC')`: só **cola a etiqueta** de fuso. A hora não muda.
 - `tz_convert('America/Sao_Paulo')`: **converte** para outro fuso. A hora muda. Só funciona depois do `localize`.
@@ -1672,7 +1672,7 @@ title: Engenharia de características
 fontes: ["36 Engenharia de características"]
 ---
 
-## O que é
+## O que é :lampada:
 
 Criar colunas novas a partir das que já existem, para responder perguntas que os dados brutos não respondem direto.
 
@@ -1820,7 +1820,7 @@ pd.concat([mean_score, num_sales], axis='columns')   # lado a lado, alinhando pe
 
 Empilhar funciona bem quando os DataFrames têm as mesmas colunas.
 
-## merge(): juntar por uma chave
+## merge(): juntar por uma chave :chave:
 
 ```python
 df_1.merge(df_2, on='author', how='inner')
@@ -1900,7 +1900,7 @@ um outlier puxa a média, a mediana fica
 > [!ex] Qual usar
 > Site de doações: a maioria doa pouco, alguns fãs doam centenas. A **média** fica alta e é boa para propaganda. A **mediana** mostra quanto a maioria das pessoas realmente doa.
 
-## Quartis e diagrama de caixa (boxplot)
+## Quartis e diagrama de caixa (boxplot) :grafico:
 
 Os quartis cortam os dados ordenados em quatro partes iguais:
 
@@ -1974,7 +1974,7 @@ cov_matrix[0][1]              # a covariância (linha 0, coluna 1)
 
 A covariância depende da unidade, então o número sozinho diz pouco. A **correlação** ([3.4](#c3-4)) é a covariância padronizada entre −1 e +1.
 
-## Distribuição normal e regra dos três sigmas
+## Distribuição normal e regra dos três sigmas :sino:
 
 A distribuição normal (gaussiana) tem forma de sino, simétrica em torno da média. Quanto maior o σ, mais achatado o sino.
 
@@ -2013,7 +2013,7 @@ title: Teoria da probabilidade
 fontes: ["42 Teoria da probabilidade"]
 ---
 
-## Conceitos básicos
+## Conceitos básicos :dado:
 
 - **Experimento:** algo que dá para repetir e que tem mais de um resultado possível (jogar um dado).
 - **Espaço amostral (S):** todos os resultados possíveis. Dado: `S = {1, 2, 3, 4, 5, 6}`. Dois dados: 6 × 6 = 36 pares.
@@ -2119,7 +2119,7 @@ from math import comb
 comb(10, 7) * 0.88**7 * 0.12**3     # 0.0847
 ```
 
-## Distribuição normal
+## Distribuição normal :sino:
 
 `X ~ N(μ, σ²)`: X segue uma normal com média μ e variância σ². A fatia de valores em cada faixa de desvio padrão é sempre a mesma:
 
@@ -2203,7 +2203,7 @@ title: Teste de hipóteses
 fontes: ["43 Teste de hipóteses"]
 ---
 
-## População e amostra
+## População e amostra :pessoas:
 
 - **População estatística:** o conjunto completo (todos os clientes).
 - **Amostra:** um pedaço dela que você consegue medir.
@@ -2253,7 +2253,7 @@ O teste nunca **prova** H₀. Ou os dados são improváveis demais se H₀ fosse
 ```desenho caudas-hipotese
 ```
 
-## Valor-p e nível de significância (α)
+## Valor-p e nível de significância (α) :balanca:
 
 **Valor-p:** supondo que H₀ é verdadeira, qual a chance de obter um resultado tão extremo quanto o observado (ou mais)?
 
@@ -2344,7 +2344,7 @@ title: Linha de comando (CLI)
 fontes: ["51 Introdução à linha de comando (CLI)"]
 ---
 
-## O que é e como abrir
+## O que é e como abrir :terminal:
 
 A CLI (*command-line interface*) é o terminal: você digita comandos em vez de clicar. Serve para mexer em arquivos, rodar scripts e automatizar tarefas.
 
@@ -2508,7 +2508,7 @@ title: Ambiente de programação e IDE
 fontes: ["52 Ambiente de programação", "55 Ambiente de programação individual (IDE)"]
 ---
 
-## Ambiente virtual
+## Ambiente virtual :caixa:
 
 Cada projeto precisa de versões específicas de bibliotecas. Um **ambiente virtual** é uma instalação isolada do Python com só os pacotes daquele projeto. Assim, atualizar o pandas num projeto não quebra outro.
 
@@ -2615,7 +2615,7 @@ mypy list_of_words.py
 # error: Argument "sep" has incompatible type "None"; expected "str"
 ```
 
-## Exceções: try / except / else / finally
+## Exceções: try / except / else / finally :alerta:
 
 ```python
 try:
@@ -2812,7 +2812,7 @@ Lendo essa linha: `print` aceita qualquer quantidade de objetos (`*objects`), se
 
 Onde procurar: docs.python.org (Python), pandas.pydata.org (pandas), matplotlib.org, docs.scipy.org. No notebook, `help(função)` ou `função?` mostram a documentação ali mesmo.
 
-## Lendo um erro (traceback)
+## Lendo um erro (traceback) :alerta:
 
 O traceback mostra o caminho até o erro. Leia **de baixo para cima**: a última linha diz o tipo de erro e a mensagem; a setinha `---->` aponta a linha do seu código.
 
@@ -2950,7 +2950,7 @@ total_play[lower_20]              # só os valores < 20 (Series)
 df[lower_20]                      # a mesma máscara filtra o DataFrame inteiro
 ```
 
-## Estatística descritiva com pandas
+## Estatística descritiva com pandas :grafico:
 
 ```python
 df['total_play'].max()                               # o valor
@@ -2983,7 +2983,7 @@ Coletar dados de sites para enriquecer uma análise. Ex.: você desconfia que a 
 - **Navegador:** o programa que mostra o HTML.
 - **HTTP/HTTPS:** as regras de transferência. O **S** é de *secure* (criptografado).
 
-## Requisições: GET e POST
+## Requisições: GET e POST :loja:
 
 | | `requests.get()` | `requests.post()` |
 |---|---|---|
@@ -3002,6 +3002,10 @@ req.text            # o HTML em texto
 | 200 | Deu certo |
 | 404 | Página não encontrada |
 | 500 | Erro no servidor |
+
+```desenho web-garcom
+A requisição é um pedido no restaurante: o requests leva o pedido ao servidor, que devolve um código (200, 404, 500) e o HTML.
+```
 
 ## Lendo HTML
 
@@ -3024,7 +3028,7 @@ req.text            # o HTML em texto
 
 `id` identifica **um** elemento único; `class` marca um **grupo** de elementos. Para achar as tags de um site: F12 ou botão direito → Inspecionar.
 
-## Expressões regulares (regex)
+## Expressões regulares (regex) :lupa:
 
 Padrões para achar pedaços de texto. Módulo `re`.
 
@@ -3130,7 +3134,7 @@ title: SQL básico, filtros e agregações
 fontes: ["72 SQL como ferramenta de dados"]
 ---
 
-## Banco de dados relacional
+## Banco de dados relacional :banco:
 
 O banco é um conjunto de tabelas.
 
@@ -3142,7 +3146,7 @@ O banco é um conjunto de tabelas.
 
 A **chave primária (PK)** identifica cada registro: nunca se repete e nunca fica vazia. Pode ser uma coluna (número do funcionário) ou várias juntas (**chave composta**), desde que a combinação seja única.
 
-## SELECT, FROM, WHERE
+## SELECT, FROM, WHERE :funil:
 
 ```sql
 SELECT name, author        -- quais COLUNAS mostrar
@@ -3151,6 +3155,10 @@ WHERE pages > 700;         -- quais LINHAS manter
 ```
 
 É o `books.query('pages > 700')[['name', 'author']]` do pandas. `SELECT *` traz todas as colunas.
+
+```desenho where-peneira
+O WHERE tira as linhas que não passam (Carrie e Coraline têm menos de 700 páginas). O SELECT escolhe as colunas que aparecem.
+```
 
 > [!erro] O que muda em relação ao Python
 > - Igualdade é **um** `=`, não `==`.
@@ -3241,7 +3249,7 @@ title: Agrupamento, datas, subconsultas e janelas
 fontes: ["73 Funcionalidades avançadas para SQL", "72 SQL como ferramenta de dados"]
 ---
 
-## GROUP BY
+## GROUP BY :caixa:
 
 Calcula uma agregação **para cada grupo**, como o `groupby` do pandas.
 
@@ -3298,7 +3306,7 @@ FROM / JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
 > [!erro] Apelido no WHERE ou no HAVING
 > O apelido (`AS name_cnt`) nasce no `SELECT`, que roda **depois** do WHERE e do HAVING. Lá ele ainda não existe: repita a expressão (`HAVING COUNT(name) > 1`). No `ORDER BY` o apelido funciona.
 
-## Datas: EXTRACT e DATE_TRUNC
+## Datas: EXTRACT e DATE_TRUNC :calendario:
 
 | | `EXTRACT(MONTH FROM log_on)` | `DATE_TRUNC('month', log_on)` |
 |---|---|---|
@@ -3720,7 +3728,7 @@ O time não precisa dos dados: precisa do insight que sai deles. SQL, Python e g
 > [!dica] Antes de encerrar a reunião
 > Repita o pedido: "Então você quer X, por Y, de tal período, em tal formato, até tal dia. É isso?". Se a pessoa disser que sim, escreva e mande por e-mail.
 
-## Quando pedem para refazer
+## Quando pedem para refazer :relogio:
 
 - **Emoções:** respire antes de responder; refazer no fim é perda de tempo para os dois. Proponha mostrar um rascunho no meio do caminho da próxima vez.
 - **Reflexão honesta:** a tarefa foi bem feita? Faltou perguntar algo? O escopo estava escrito? O código estava pronto para mudar?
@@ -3737,7 +3745,7 @@ O time não precisa dos dados: precisa do insight que sai deles. SQL, Python e g
 | Inteligência emocional | Receber crítica sem brigar |
 | Autocrítica | "O que eu poderia ter perguntado?" |
 
-## Os 5 porquês
+## Os 5 porquês :lupa:
 
 Pergunte "por quê?" até chegar na causa (costuma aparecer em 3 a 5 perguntas). Comece pelo fato, cada resposta tem que ser verificável nos dados, e o tom é de curiosidade, não de culpa.
 
@@ -4349,6 +4357,10 @@ Cancelamento (%) = (razão − 1) × 100
 
 Retenção nunca é negativa. O cancelamento é uma variação: **negativo** quer dizer que a turma encolheu em relação à semana anterior (gente saindo), **positivo** quer dizer que cresceu (gente voltando). Nas frases do dia a dia se diz "o churn foi de 30%", sem o sinal.
 
+```desenho retencao-minder
+Mesmos números da tabela: a retenção (verde) compara com a semana 0; o cancelamento (vermelho) compara com a semana anterior.
+```
+
 **Coortes semanais** (em app, esperar um mês para decidir é demais). A semana é identificada pela segunda-feira:
 
 ```python
@@ -4484,6 +4496,10 @@ Ponto de equilíbrio = custos fixos // margem de contribuição
 | Ponto de equilíbrio | 3.000 ÷ 30 = **100** | 800 ÷ 1 = **800** |
 
 Na bicicleta: 50 vendas dão 1.500 de sobra − 3.000 de fixos = −1.500. Com 100, zera. Com 200, +3.000. Acima do equilíbrio, cada venda vira lucro.
+
+```desenho equilibrio-bicicleta
+O lucro começa em −3.000 (os custos fixos) e sobe 30 a cada bicicleta vendida. Cruza o zero em 100 vendas: o ponto de equilíbrio.
+```
 
 **Diagnóstico em 3 perguntas:**
 
@@ -4630,6 +4646,10 @@ Quantas pessoas **diferentes** usaram o produto num período. Medem o tamanho do
 
 > [!erro] DAU × 7 não dá o WAU
 > Uma semana com 4 pessoas que entram em dias diferentes pode somar 9 acessos diários. O WAU é **4**: quem volta em vários dias conta uma vez só na semana.
+
+```desenho dau-wau-semana
+Cada bolinha é um dia em que a pessoa usou o app. Somando os DAU da semana dá 9, mas são só 4 pessoas: WAU = 4.
+```
 
 São chamadas de **métricas de vaidade**: quase sempre sobem (app mais velho acumula gente) e reagem devagar ao que se faz no produto. Lançou uma função nova hoje? O MAU nem se mexe. Servem para mostrar o tamanho e o crescimento do público, e são a base do fator de grude.
 
@@ -4787,7 +4807,7 @@ title: Métricas-chave e hipóteses em negócios
 fontes: ["91 Intro Testes de Hip em Negócios"]
 ---
 
-## Qual métrica importa para a empresa?
+## Qual métrica importa para a empresa? :alvo:
 
 Toda empresa quer receita e lucro, mas ninguém melhora todas as métricas ao mesmo tempo, e às vezes uma atrapalha a outra. O analista primeiro descobre **o objetivo da empresa agora**.
 
@@ -4857,7 +4877,7 @@ Parte interessada (*stakeholder*), no sentido do curso, é quem tem interesse fi
 - **Análise de UX:** teste de usabilidade, rastreamento ocular.
 - **Entrevistas com usuários.**
 
-## ROI, ROMI e ROAS
+## ROI, ROMI e ROAS :moeda:
 
 A mesma pergunta ("quanto voltou do que gastei?") em três níveis de zoom.
 
@@ -4896,7 +4916,7 @@ Regras para o diário funcionar: **outra pessoa confere** cada linha; **transpar
 3. Mexe com outra equipe ou com a meta de alguém?
 4. Quanto custa em tempo, dinheiro e receita que pode cair durante o teste?
 
-## De onde vêm as hipóteses
+## De onde vêm as hipóteses :lampada:
 
 - **Brainstorm:** nenhuma crítica durante a sessão; até a ideia mais esquisita é anotada.
 - **Fontes:** material de estudo, sua experiência de outra área, concorrentes, feedback de clientes (vendas, suporte, avaliações em lojas de apps), análise de UX, os próprios dados, TRIZ (método para problemas criativos).
@@ -5000,7 +5020,7 @@ Para responder "quanto?": perguntar para muita gente, olhar os dados que já exi
 >
 > Medir o quanto os usuários querem algo: **dados que já existem** (suporte, comentários) ou **pesquisa**.
 
-## Teste A/B: prós e contras
+## Teste A/B: prós e contras :balanca:
 
 O método mais preciso, e também o mais caro e o mais fácil de estragar.
 
@@ -5026,7 +5046,7 @@ Sem dados suficientes: aceite menos precisão ou use outro método.
 >
 > **Certa:** cada visitante é sorteado para A ou B. Se cair a semana da Páscoa no meio, ela pega os dois grupos igual.
 
-## Teste A/B no pandas: qual grupo converteu mais?
+## Teste A/B no pandas: qual grupo converteu mais? :pessoas:
 
 Os dados do teste chegam dia a dia: quantos visitantes e quantos pedidos cada grupo teve em cada data. Para saber qual versão funcionou melhor, **soma tudo por grupo** e calcula a conversão de cada um.
 
